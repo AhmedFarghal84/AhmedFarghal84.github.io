@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visible Light Communications — Interactive Study Page | Dr. Ahmed Farghal</title>
+<meta name="description" content="How an ordinary LED lamp carries data while it lights the room: pick a device, break the link, and read the received power, SNR and BER behind it.">
+<style>
+:root{--ink:#17324d;--muted:#5d7385;--teal:#087f8c;--teal2:#0e9aa7;--bg:#f3f7fa;--card:#fff;--line:#d9e3e9;--good:#16845b;--bad:#bd3d48;--gold:#c58b22;--navy:#102f49;--shadow:0 8px 28px #193b5510}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,Arial,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer;border:1px solid var(--teal);border-radius:10px;padding:9px 15px;background:var(--teal);color:#fff;font-weight:650}
+button.ghost{background:#fff;color:var(--teal)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f2bd55;outline-offset:2px}
+header.top{background:var(--navy);color:#fff;padding:22px max(18px,calc((100% - 1120px)/2)) 0}
+header.top h1{font-size:clamp(1.3rem,3.4vw,1.9rem);margin:0 0 4px;line-height:1.2}
+header.top p{margin:0;color:#cfe1ea;font-size:.92rem}
+nav.jump{display:flex;gap:6px;overflow-x:auto;margin:16px 0 0;padding-bottom:0}
+nav.jump a{flex:0 0 auto;color:#d7e9ef;text-decoration:none;font-size:.86rem;font-weight:600;padding:9px 12px;border-radius:9px 9px 0 0;background:#173f5b}
+nav.jump a.on{background:var(--bg);color:var(--teal)}
+main{max-width:1120px;margin:0 auto;padding:20px 16px 60px}
+h2{font-size:clamp(1.2rem,2.6vw,1.55rem);margin:0 0 6px;color:#07536b}
+h3{font-size:1.02rem;margin:0 0 6px;color:#164c63}
+p{margin:8px 0}
+.lead{color:var(--muted);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.4vw,22px);box-shadow:var(--shadow);margin:0 0 18px}
+.bigpicture p{font-size:1.02rem;margin:0 0 10px}
+.eyebrow{color:var(--teal);font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.scene-wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:820px){.scene-wrap{grid-template-columns:1fr}}
+.room{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:14px;background:#f7fbfd}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chip{border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:650;font-size:.9rem;padding:8px 13px;border-radius:999px}
+.chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.ctl{margin:0 0 14px}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:650;font-size:.92rem;margin-bottom:6px}
+.ctl label b{color:var(--teal);font-variant-numeric:tabular-nums}
+.ctl input[type=range]{width:100%;accent-color:var(--teal);margin:0}
+.switch{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;font-weight:650;font-size:.92rem;cursor:pointer}
+.switch input{width:20px;height:20px;accent-color:var(--bad)}
+.status{border-radius:12px;padding:11px 13px;font-weight:650;display:flex;align-items:center;gap:9px;font-size:.95rem}
+.status .dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
+.status.up{background:#e7f6ee;color:#116b48;border:1px solid #bfe6d1}
+.status.up .dot{background:var(--good)}
+.status.marg{background:#fdf3e0;color:#8a5c0d;border:1px solid #f0dcb4}
+.status.marg .dot{background:var(--gold)}
+.status.lost{background:#fbeaec;color:#95282f;border:1px solid #f0c8cc}
+.status.lost .dot{background:var(--bad)}
+.reason{color:var(--muted);font-size:.9rem;margin:8px 0 0}
+.pay{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:.92rem}
+.pay .file{font-weight:650}
+.bar{height:9px;background:#e6edf0;border-radius:9px;overflow:hidden;flex:1;min-width:80px}
+.bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .25s linear}
+.signal{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:#fff;padding:10px}
+.signal canvas{width:100%;height:150px;display:block}
+.signal .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:.86rem;color:var(--muted);margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0 4px}
+.stat{background:#f2f7f9;border-radius:11px;padding:10px 12px}
+.stat small{display:block;color:var(--muted);font-size:.76rem;letter-spacing:.02em;text-transform:uppercase;font-weight:700}
+.stat b{display:block;font-size:1.06rem;font-variant-numeric:tabular-nums;margin-top:2px}
+.stat b i{font-style:normal;font-weight:600;color:var(--muted);font-size:.82rem}
+canvas.chart{width:100%;height:300px;display:block;border:1px solid var(--line);border-radius:12px;background:#fff}
+.eqlist{display:grid;gap:12px;margin-top:6px}
+.eqrow{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+.eqrow .name{font-weight:700;font-size:.9rem;color:#164c63}
+.eqrow .mth{font-size:1.06rem;margin:6px 0;overflow-x:auto}
+.eqrow small{color:var(--muted);font-size:.86rem;display:block}
+.mth{font-family:"Cambria Math","Latin Modern Math",Georgia,"Times New Roman",serif;line-height:1.9}
+.mth i{font-style:italic}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .22em;line-height:1.25}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .32em}
+.frac>span:last-child{padding:0 .32em}
+.sqrt{border-top:1px solid currentColor;padding:0 .18em;margin-left:-.06em}
+.note{border-left:4px solid var(--gold);background:#fff8e9;border-radius:0 12px 12px 0;padding:11px 14px;font-size:.92rem}
+.note.teal{border-color:var(--teal);background:#eef7f7}
+.q{border:1px solid var(--line);border-radius:13px;padding:14px;margin:12px 0;background:#fff}
+.q .qt{font-weight:700;margin:0 0 8px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px 12px;margin:7px 0;font-weight:500}
+.opt:hover{border-color:var(--teal)}
+.opt.right{border-color:var(--good);background:#eaf7f0}
+.opt.wrong{border-color:var(--bad);background:#fbeaec}
+.fb{font-size:.9rem;margin-top:6px;color:var(--muted);display:none}
+.fb.show{display:block}
+.fb b{color:var(--ink)}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:10px 16px 40px;max-width:1120px;margin:0 auto}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Visible Light Communications</h1>
+  <p>EEE 415 · Optoelectronics — one light doing two jobs: lighting the room and carrying the data</p>
+  <nav class="jump" aria-label="Page sections">
+    <a href="#room" class="on">The room</a>
+    <a href="#numbers">Behind the light</a>
+    <a href="#check">Self-check</a>
+  </nav>
+</header>
+<main>
+
+<section class="card bigpicture" id="room">
+  <div class="eyebrow">The idea</div>
+  <h2>One light, two jobs</h2>
+  <p>An LED lamp is already switching on and off millions of times a second — that switching is how it dims and how it is driven. Visible light communication puts the data on that switching: the lamp sends ones and zeros, and to your eye the room looks exactly the same.</p>
+  <p>Anything with a photodetector can read that light: a phone, a TV, a laptop. The lamp keeps doing its ordinary job while the link runs underneath it.</p>
+  <p class="lead">Pick a device below, then change the room: move it away, dim the lamp, or block the beam.</p>
+</section>
+
+<section class="card">
+  <div class="scene-wrap">
+    <div>
+      <svg class="room" viewBox="0 0 440 390" role="img" aria-label="A room with a ceiling LED luminaire lighting four devices on a desk: phone, laptop, TV and printer.">
+        <defs>
+          <linearGradient id="beamGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff1b0" stop-opacity=".92"/>
+            <stop offset="1" stop-color="#fff1b0" stop-opacity=".28"/>
+          </linearGradient>
+          <radialGradient id="lampGlow"><stop offset="0" stop-color="#fff0a8" stop-opacity=".95"/><stop offset="1" stop-color="#fff0a8" stop-opacity="0"/></radialGradient>
+          <radialGradient id="poolGrad"><stop offset="0" stop-color="#ffe89a" stop-opacity=".65"/><stop offset="1" stop-color="#ffe89a" stop-opacity="0"/></radialGradient>
+          <radialGradient id="wallGrad" cx="50%" cy="0%" r="85%"><stop offset="0" stop-color="#fbfdff"/><stop offset="1" stop-color="#e6eff5"/></radialGradient>
+        </defs>
+        <rect x="0" y="0" width="440" height="300" fill="url(#wallGrad)"/>
+        <rect x="0" y="0" width="440" height="22" fill="#d7e6ee"/>
+        <rect x="0" y="300" width="440" height="24" fill="#c3d4de"/>
+        <rect x="0" y="324" width="440" height="66" fill="#e4edf2"/>
+        <g id="lightPool"><ellipse id="pool" cx="220" cy="302" rx="120" ry="15" fill="url(#poolGrad)"/></g>
+        <g id="beamGroup"><polygon id="beam" points="214,24 226,24 226,298 214,298" fill="url(#beamGrad)" opacity=".55"/></g>
+        <g id="uplinkGroup" class="hidden"><line id="uplink" x1="0" y1="0" x2="300" y2="22" stroke="#d9a03a" stroke-width="2.5" stroke-dasharray="6 5" opacity=".9"/><circle cx="300" cy="22" r="5" fill="#d9a03a"/></g>
+        <circle id="glow" cx="220" cy="22" r="46" fill="url(#lampGlow)"/>
+        <rect x="160" y="12" width="120" height="16" rx="5" fill="#fffef6" stroke="#c9dde6"/>
+        <rect x="166" y="16" width="108" height="8" rx="3" fill="#fff6cf"/>
+        <g id="devices"></g>
+        <g id="bits"></g>
+        <g id="obstacleGroup" class="hidden">
+          <rect id="obstacle" x="0" y="0" width="26" height="34" rx="3" fill="#9b7b52" stroke="#7d6140"/>
+          <path id="obstacleHatch" d="" stroke="#7d6140" stroke-width="1.4"/>
+        </g>
+        <g id="labels"></g>
+      </svg>
+    </div>
+    <div>
+      <div class="chips" id="deviceChips" role="group" aria-label="Choose a receiving device"></div>
+      <div class="ctl">
+        <label for="dist">Distance from the lamp <b><span id="distOut">3.0</span> m</b></label>
+        <input id="dist" type="range" min="2.4" max="5" step="0.05" value="3">
+      </div>
+      <div class="ctl">
+        <label for="dim">Lamp dimming <b><span id="dimOut">100</span>%</b></label>
+        <input id="dim" type="range" min="10" max="100" step="1" value="100">
+      </div>
+      <label class="switch"><input id="block" type="checkbox"> Put a box in the beam</label>
+      <div id="status" class="status up" style="margin-top:12px"><span class="dot"></span><span id="statusText">Link up</span></div>
+      <p class="reason" id="reason"></p>
+      <div class="pay"><span class="file" id="payName">holiday-photo.jpg</span><span class="bar"><i id="payBar"></i></span><span id="payPct">0%</span></div>
+      <p class="reason" id="payNote"></p>
+    </div>
+  </div>
+  <div class="signal">
+    <canvas id="sig" aria-label="The optical signal: what the eye sees and what the photodetector sees"></canvas>
+    <div class="row">
+      <span id="sigNote">Real time — the light looks perfectly steady</span>
+      <button class="ghost" id="slow" aria-pressed="false">Slow it down</button>
+    </div>
+  </div>
+</section>
+<section class="card" id="numbers">
+  <div class="eyebrow">Behind the light</div>
+  <h2>What the receiver actually gets</h2>
+  <p class="lead">The scene above is the picture. These are the numbers behind it, for the device you picked.</p>
+  <div class="stats" id="statGrid">
+    <div class="stat"><small>Received optical power</small><b id="sPr">—</b></div>
+    <div class="stat"><small>Photocurrent</small><b id="sIp">—</b></div>
+    <div class="stat"><small>Shot noise (rms)</small><b id="sShot">—</b></div>
+    <div class="stat"><small>Thermal noise (rms)</small><b id="sTherm">—</b></div>
+    <div class="stat"><small>Signal-to-noise ratio</small><b id="sSnr">—</b></div>
+    <div class="stat"><small>Bit error rate</small><b id="sBer">—</b></div>
+  </div>
+  <p class="reason" id="statNote"></p>
+  <h3 style="margin-top:18px">Bit error rate against distance</h3>
+  <canvas class="chart" id="berChart" aria-label="Bit error rate against distance for the selected device, with the 10 to the minus 3 and 10 to the minus 6 thresholds marked"></canvas>
+  <p class="reason">The curve is the same device at the dimming you have set. The two dashed lines are the usual working limits: below 10<sup>−6</sup> a link is solid, between 10<sup>−6</sup> and 10<sup>−3</sup> it survives on retransmissions, above 10<sup>−3</sup> it is not usable.</p>
+
+  <h3 style="margin-top:22px">Where each number comes from</h3>
+  <div class="eqlist">
+    <div class="eqrow"><div class="name">Lambertian order of the lamp</div>
+      <div class="mth"><i>m</i> = −<span class="frac"><span>ln 2</span><span>ln(cos <i>φ</i><sub>½</sub>)</span></span></div>
+      <small>A lamp with half-power semi-angle <i>φ</i><sub>½</sub> = 60° gives <i>m</i> = 1: the beam is broad, like a ceiling panel. A narrow spot light has a large <i>m</i>.</small></div>
+    <div class="eqrow"><div class="name">Line-of-sight channel gain</div>
+      <div class="mth"><i>H</i>(0) = <span class="frac"><span>(<i>m</i> + 1) <i>A</i></span><span>2π <i>d</i><sup>2</sup></span></span> cos<sup><i>m</i></sup>(<i>ψ</i>) · cos(<i>ψ</i>)</div>
+      <small><i>A</i> is the detector area in m², <i>d</i> the distance from lamp to detector in m, and <i>ψ</i> the angle between the beam and the detector's normal. Both cosines fall as the device moves away, on top of the 1/<i>d</i>².</small></div>
+    <div class="eqrow"><div class="name">Received optical power and photocurrent</div>
+      <div class="mth"><i>P</i><sub>r</sub> = <i>P</i><sub>t</sub> <i>H</i>(0) &nbsp;&nbsp;&nbsp; <i>i</i><sub>s</sub> = ℛ <i>P</i><sub>r</sub></div>
+      <small><i>P</i><sub>t</sub> is the optical power the lamp emits, in W. ℛ is the detector responsivity in A/W — how many amperes of photocurrent per watt of light.</small></div>
+    <div class="eqrow"><div class="name">Shot noise: signal light plus ambient light</div>
+      <div class="mth"><i>σ</i><sup>2</sup><sub>shot</sub> = 2<i>q</i>ℛ(<i>P</i><sub>r</sub> + <i>P</i><sub>amb</sub>)<i>B</i></div>
+      <small><i>q</i> = 1.602 × 10<sup>−19</sup> C. <i>P</i><sub>amb</sub> is the ambient light falling on the same detector — daylight and room lighting make this term big, and it is there whether the lamp is transmitting or not.</small></div>
+    <div class="eqrow"><div class="name">Thermal noise of the receiver</div>
+      <div class="mth"><i>σ</i><sup>2</sup><sub>th</sub> = <span class="frac"><span>4<i>kTB F</i></span><span><i>R</i><sub>L</sub></span></span></div>
+      <small><i>k</i> = 1.381 × 10<sup>−23</sup> J/K, <i>T</i> = 300 K, load resistance <i>R</i><sub>L</sub> = 50 Ω, noise figure <i>F</i> = 1.5. This one is made by the amplifier, not by the light.</small></div>
+    <div class="eqrow"><div class="name">Signal-to-noise ratio</div>
+      <div class="mth">SNR = <span class="frac"><span><i>i</i><sub>s</sub><sup>2</sup></span><span><i>σ</i><sup>2</sup><sub>shot</sub> + <i>σ</i><sup>2</sup><sub>th</sub></span></span></div>
+      <small>Both noise terms add, so the weaker one can be ignored only while the other stays far below it.</small></div>
+    <div class="eqrow"><div class="name">Bit error rate for on–off keying</div>
+      <div class="mth">BER = <i>Q</i>(<span class="sqrt">SNR</span>) = ½ erfc(<span class="sqrt">SNR/2</span>)</div>
+      <small><i>Q</i>(<i>x</i>) is the tail probability of a standard normal. This is the ideal binary symmetric channel: equal 1s and 0s, Gaussian noise, a threshold at half the eye height.</small></div>
+    <div class="eqrow"><div class="name">Dimming</div>
+      <div class="mth"><i>P</i><sub>t</sub> = <i>D</i> · <i>P</i><sub>t,full</sub></div>
+      <small>This page dims the analogue way: the lamp current drops, so the light dims and the signal drops with it, and SNR falls as <i>D</i><sup>2</sup>. Pulse-width dimming keeps the current at full and shortens the pulses instead — the signal amplitude survives, at the cost of a different modulation scheme.</small></div>
+  </div>
+
+  <div class="note" style="margin-top:16px"><b>What this model leaves out.</b> It is a single line-of-sight path with no reflections off walls and ceiling, no shadowing, and a detector that always faces the lamp. It ignores the LED's nonlinearity, its limited modulation bandwidth, the receiver's field of view cutting off at large angles, and any equalisation or forward error correction. Real links do better than this in some ways (a lens collects more light, coding recovers errors) and worse in others (reflections smear the pulses, bandwidth limits the rate). The physics here is honest but idealised — the trends are the lesson, not the exact numbers.</div>
+</section>
+
+<section class="card" id="check">
+  <div class="eyebrow">Check yourself</div>
+  <h2>Five questions</h2>
+  <p class="lead">Answer each one and you get the reason straight away.</p>
+  <div id="quiz"></div>
+</section>
+
+</main>
+<footer>Dr. Ahmed Farghal · Sohag University — EEE 415 Optoelectronics · Interactive study page · Model parameters: 5 W optical lamp, half-power semi-angle 60°, 2.4 m ceiling, 20 W/m² ambient light.</footer>
+<script>
+(function(){
+"use strict";
+var Q=1.602176634e-19,K=1.380649e-23,T=300,RL=50,FN=1.5;
+var HCEIL=2.4, M=1, PT=5, EAMB=20, RMAX=4.4;
+function erfc(x){var z=Math.abs(x),t=2/(2+z),ty=4*t-2;
+ var cof=[-1.3026537197817094,6.4196979235649026e-1,1.9476473204185836e-2,-9.561514786808631e-3,-9.46595344482036e-4,3.66839497852761e-4,4.2523324806907e-5,-2.0278578112534e-5,-1.624290004647e-6,1.303655835580e-6,1.5626441722e-8,-8.5238095915e-8,6.529054439e-9,5.059343495e-9,-9.91364156e-10,-2.27365122e-10,9.6467911e-11,2.394038e-12,-6.886027e-12,8.94487e-13,3.13092e-13,-1.12708e-13,3.81e-16,7.106e-15,-1.523e-15,-9.4e-17,1.21e-16,-2.8e-17];
+ var d=0,dd=0;for(var j=cof.length-1;j>0;j--){var tmp=d;d=ty*d-dd+cof[j];dd=tmp;}
+ var ans=t*Math.exp(-z*z+0.5*(cof[0]+ty*d)-dd);return x>=0?ans:2-ans;}
+function Qf(x){return 0.5*erfc(x/Math.SQRT2);}
+
+var DEV={
+ phone:{name:"Phone",A:2e-5,resp:0.35,rate:20e6,home:3.0,sign:-1,h:40,
+   file:"holiday-photo.jpg",size:"2.4 MB",
+   note:"2.4 MB arriving at 20 Mbit/s. The phone's light sensor is small and its lens looks up at the lamp."},
+ laptop:{name:"Laptop",A:6e-5,resp:0.45,rate:50e6,home:2.9,sign:1,h:34,
+   file:"lecture-notes.pdf",size:"8.2 MB",
+   note:"8.2 MB of notes at 50 Mbit/s. A bigger detector collects more light than the phone's."},
+ tv:{name:"TV",A:1e-4,resp:0.45,rate:100e6,home:4.6,sign:1,h:56,
+   file:"documentary stream",size:"100 Mbit/s live",
+   note:"A live 4K stream at 100 Mbit/s. The widest bandwidth here, so it needs the highest SNR."},
+ printer:{name:"Printer",A:5e-5,resp:0.4,rate:5e6,home:4.2,sign:-1,h:46,
+   file:"lab-report.pdf",size:"1.2 MB",
+   note:"Receives the document at 5 Mbit/s, and sends back its status on an infrared uplink at 0.5 Mbit/s — a printer has to talk, not just listen."}
+};
+var state={dev:"phone",dim:100,block:false,slow:false,dist:{phone:3.0,laptop:2.9,tv:4.6,printer:4.2}};
+
+function metrics(key,d,dimPct,blocked){
+ var dev=DEV[key],B=dev.rate,D=dimPct/100;
+ var cs=HCEIL/d, H=(M+1)*dev.A*Math.pow(cs,M)*cs/(2*Math.PI*d*d);
+ var Pr=blocked?0:PT*D*H;
+ var isig=dev.resp*Pr, Pamb=EAMB*dev.A;
+ var s2shot=2*Q*dev.resp*(Pr+Pamb)*B, s2th=4*K*T*B*FN/RL;
+ var snr=isig*isig/(s2shot+s2th);
+ var ber=Qf(Math.sqrt(snr));
+ return {Pr:Pr,isig:isig,s2shot:s2shot,s2th:s2th,snr:snr,ber:ber,H:H,B:B};
+}
+function verdict(m,blocked){
+ if(blocked) return "lost";
+ if(m.ber<=1e-6) return "up";
+ if(m.ber<=1e-3) return "marg";
+ return "lost";
+}
+
+/* ---------- scene ---------- */
+var svgNS="http://www.w3.org/2000/svg";
+var devLayer=document.getElementById("devices"), labLayer=document.getElementById("labels");
+var bitsLayer=document.getElementById("bits");
+var groups={},labels={};
+var ICON={
+ phone:'<rect x="-11" y="-40" width="22" height="40" rx="4" fill="#17324d"/><rect x="-8" y="-36" width="16" height="30" rx="2" fill="#9fdfe0"/><rect x="-3" y="-3.5" width="6" height="2" rx="1" fill="#5d7385"/>',
+ laptop:'<rect x="-27" y="-34" width="54" height="32" rx="3" fill="#17324d"/><rect x="-23" y="-31" width="46" height="26" fill="#9fdfe0"/><rect x="-31" y="-3" width="62" height="4" rx="2" fill="#3d5a72"/>',
+ tv:'<rect x="-43" y="-56" width="86" height="48" rx="4" fill="#17324d"/><rect x="-39" y="-52" width="78" height="40" fill="#9fdfe0"/><rect x="-6" y="-8" width="12" height="8" fill="#3d5a72"/><rect x="-20" y="0" width="40" height="3" rx="1.5" fill="#3d5a72"/>',
+ printer:'<rect x="-32" y="-30" width="64" height="30" rx="4" fill="#17324d"/><rect x="-24" y="-46" width="48" height="16" rx="2" fill="#eef5f8" stroke="#9fb8c6"/><rect x="-14" y="-42" width="28" height="10" fill="#fff"/><circle cx="22" cy="-24" r="3" fill="#42d0bd"/>'
+};
+Object.keys(DEV).forEach(function(k){
+ var g=document.createElementNS(svgNS,"g"); g.setAttribute("data-dev",k);
+ g.innerHTML='<ellipse class="selring" cx="0" cy="2" rx="36" ry="7" fill="#0e9aa7" opacity="0"/>'+ICON[k]+
+   '<circle class="rx" cx="0" cy="'+(-DEV[k].h)+'" r="4" fill="#0e9aa7" opacity=".9"/>';
+ devLayer.appendChild(g); groups[k]=g;
+ var t=document.createElementNS(svgNS,"text");
+ t.setAttribute("text-anchor","middle"); t.setAttribute("y","344");
+ t.setAttribute("font-size","12"); t.setAttribute("font-weight","700"); t.setAttribute("fill","#3d5a72");
+ t.textContent=DEV[k].name; labLayer.appendChild(t); labels[k]=t;
+});
+for(var i=0;i<6;i++){var r=document.createElementNS(svgNS,"rect");
+ r.setAttribute("width","5");r.setAttribute("height","5");r.setAttribute("rx","1.4");r.setAttribute("fill","#0e9aa7");
+ bitsLayer.appendChild(r);}
+
+function devX(key,d){var r=Math.sqrt(Math.max(0,d*d-HCEIL*HCEIL));var x=220+DEV[key].sign*(r/RMAX)*180;return Math.max(30,Math.min(385,x));}
+
+var beam=document.getElementById("beam"), pool=document.getElementById("pool"),
+    glow=document.getElementById("glow"), obst=document.getElementById("obstacle"),
+    obstG=document.getElementById("obstacleGroup"), obstHatch=document.getElementById("obstacleHatch"),
+    uplinkG=document.getElementById("uplinkGroup"), uplinkLine=document.getElementById("uplink");
+
+function drawScene(st){
+ var key=st.dev, d=st.dist[key], x=devX(key,d), top=300-DEV[key].h*1.2, D=st.dim/100;
+ var m=metrics(key,d,st.dim,st.block), v=verdict(m,st.block);
+ Object.keys(DEV).forEach(function(k){
+   var sel=(k===key);
+   groups[k].setAttribute("transform","translate("+(sel?x:devX(k,st.dist[k]))+",300) scale(1.2)");
+   groups[k].setAttribute("opacity",sel?"1":"0.42");
+   groups[k].querySelector(".selring").setAttribute("opacity",sel?"0.22":"0");
+   labels[k].setAttribute("x",sel?x:devX(k,st.dist[k]));
+   labels[k].setAttribute("opacity",sel?"1":"0.45");
+ });
+ var by=top+4;
+ if(st.block){
+   var mx=220+(x-220)*0.55, my=24+(by-24)*0.55;
+   beam.setAttribute("points","214,24 226,24 "+mx+","+my+" "+mx+","+my);
+   beam.setAttribute("opacity","0.10");
+   obstG.classList.remove("hidden");
+   obst.setAttribute("x",mx-13); obst.setAttribute("y",my-17);
+   obstHatch.setAttribute("d","M"+(mx-13)+","+(my+6)+" l26,-16 M"+(mx-13)+","+(my+16)+" l26,-16");
+ } else {
+   obstG.classList.add("hidden");
+   beam.setAttribute("points","214,24 226,24 "+(x+11)+","+by+" "+(x-11)+","+by);
+   beam.setAttribute("opacity",(0.10+0.55*D).toFixed(2));
+ }
+ pool.setAttribute("opacity",(0.15+0.75*D).toFixed(2));
+ glow.setAttribute("opacity",(0.25+0.75*D).toFixed(2));
+ glow.setAttribute("r",(34+22*D).toFixed(1));
+ if(key==="printer"&&!st.block&&v!=="lost"){
+   uplinkG.classList.remove("hidden");
+   uplinkLine.setAttribute("x1",x-8); uplinkLine.setAttribute("y1",300-46*1.2-2);
+ } else { uplinkG.classList.add("hidden"); }
+ return {m:m,v:v,x:x,by:by,D:D};
+}
+
+/* ---------- status + numbers ---------- */
+var statusEl=document.getElementById("status"), statusText=document.getElementById("statusText"),
+    reasonEl=document.getElementById("reason"), payName=document.getElementById("payName"),
+    payBar=document.getElementById("payBar"), payPct=document.getElementById("payPct"), payNote=document.getElementById("payNote");
+var sPr=document.getElementById("sPr"), sIp=document.getElementById("sIp"), sShot=document.getElementById("sShot"),
+    sTherm=document.getElementById("sTherm"), sSnr=document.getElementById("sSnr"), sBer=document.getElementById("sBer"),
+    statNote=document.getElementById("statNote");
+
+function fmtBer(b){ if(!isFinite(b)||b<=0) return "< 10<sup>−15</sup>";
+ if(b>=0.1) return b.toFixed(2);
+ var e=Math.floor(Math.log10(b)), mant=b/Math.pow(10,e);
+ return mant.toFixed(1)+" × 10<sup>"+e+"</sup>"; }
+function fmtPow(p){ if(p<=0) return "0 <i>µW</i>";
+ if(p<1e-6) return (p*1e9).toFixed(1)+" <i>nW</i>";
+ return (p*1e6).toFixed(p<1e-5?2:1)+" <i>µW</i>"; }
+
+function renderNumbers(st,res){
+ var m=res.m,dev=DEV[st.dev];
+ statusEl.className="status "+res.v;
+ if(res.v==="up"){statusText.textContent="Link up — "+dev.name+" is receiving";
+   reasonEl.textContent="The receiver can tell a 1 from a 0 almost every time. Data is flowing at "+ (dev.rate/1e6)+" Mbit/s.";
+ } else if(res.v==="marg"){statusText.textContent="Marginal — "+dev.name+" is retransmitting";
+   reasonEl.textContent="The pulses are getting hard to tell apart. Errors are climbing, so the device keeps asking for the same packets again: it still works, slowly.";
+ } else if(st.block){statusText.textContent="Link lost — the beam is blocked";
+   reasonEl.textContent="The box sits in the beam, so almost no light reaches the detector and there is nothing to decode. Visible light communication needs an unbroken line of sight.";
+ } else {statusText.textContent="Link lost — too many errors";
+   reasonEl.textContent="The receiver can no longer separate ones from zeros. Move the device closer, brighten the lamp, or take the box out of the beam."; }
+ payName.textContent=dev.file;
+ payNote.textContent=dev.note;
+ sPr.innerHTML=fmtPow(m.Pr)+(m.Pr>0?" <i>("+(10*Math.log10(m.Pr/1e-3)).toFixed(1)+" dBm)</i>":"");
+ sIp.innerHTML=(m.isig*1e9).toFixed(1)+" <i>nA</i>";
+ sShot.innerHTML=(Math.sqrt(m.s2shot)*1e9).toFixed(1)+" <i>nA</i>";
+ sTherm.innerHTML=(Math.sqrt(m.s2th)*1e9).toFixed(1)+" <i>nA</i>";
+ sSnr.innerHTML=(m.snr>0?(10*Math.log10(m.snr)).toFixed(1):"—")+" <i>dB</i>";
+ sBer.innerHTML=fmtBer(m.ber);
+ var sh=Math.sqrt(m.s2shot), th=Math.sqrt(m.s2th);
+ statNote.innerHTML=st.block?"With the beam blocked the signal is gone and only ambient light reaches the detector: shot noise from the room lighting and the amplifier's thermal noise are all that is left."
+   :(sh>th*1.5?"Ambient shot noise dominates here: the light falling on the detector from the room, not the lamp's signal, sets the noise floor."
+   :(th>sh*1.5?"Thermal noise dominates here: the receiver's amplifier, not the light, sets the noise floor."
+   :"The two noise sources are comparable here: ambient shot noise and amplifier thermal noise are both significant."));
+}
+
+/* ---------- chart ---------- */
+var chart=document.getElementById("berChart");
+function drawChart(st){
+ var dev=DEV[st.dev], cv=chart, dpr=Math.min(window.devicePixelRatio||1,2);
+ var W=cv.clientWidth||600, H=cv.clientHeight||300;
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+ var c=cv.getContext("2d"); c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,W,H);
+ var L=52,R=14,Tp=18,B=42, xmin=2.4,xmax=5.0,ymin=-15,ymax=0;
+ function X(d){return L+(d-xmin)/(xmax-xmin)*(W-L-R);}
+ function Y(v){var lg=Math.max(ymin,Math.min(ymax,Math.log10(Math.max(v,1e-15))));return Tp+(ymax-lg)/(ymax-ymin)*(H-Tp-B);}
+ c.strokeStyle="#e3ebef";c.lineWidth=1;c.font="11px Segoe UI,Arial";c.fillStyle="#5d7385";
+ for(var e=0;e>=-15;e-=3){var y=Y(Math.pow(10,e));c.beginPath();c.moveTo(L,y);c.lineTo(W-R,y);c.stroke();
+   c.fillText(e===0?"1":"10"+sup(e),L-42,y+4);}
+ for(var d=2.5;d<=5.001;d+=0.5){var x=X(d);c.beginPath();c.moveTo(x,Tp);c.lineTo(x,H-B);c.stroke();c.fillText(d.toFixed(1),x-8,H-B+16);}
+ c.fillStyle="#17324d";c.font="700 11px Segoe UI,Arial";c.fillText("BER",6,11);c.font="11px Segoe UI,Arial";c.fillText("distance (m)",W/2-30,H-6);
+ [[1e-3,"10⁻³"],[1e-6,"10⁻⁶"]].forEach(function(t){
+   var y=Y(t[0]);c.save();c.setLineDash([6,5]);c.strokeStyle="#c58b22";c.beginPath();c.moveTo(L,y);c.lineTo(W-R,y);c.stroke();c.restore();
+   c.fillStyle="#8a5c0d";c.fillText(t[1],W-R-30,y-5);
+ });
+ c.strokeStyle="#087f8c";c.lineWidth=2.6;c.beginPath();var started=false;
+ for(var i=0;i<=160;i++){var dd=xmin+(xmax-xmin)*i/160;var mm=metrics(st.dev,dd,st.dim,false);
+   var b=Math.max(mm.ber,1e-15);var xx=X(dd),yy=Y(b);if(!started){c.moveTo(xx,yy);started=true;}else c.lineTo(xx,yy);}
+ c.stroke();
+ var cur=metrics(st.dev,st.dist[st.dev],st.dim,st.block);
+ var px=X(st.dist[st.dev]), py=Y(cur.ber);
+ c.fillStyle="#bd3d48";c.beginPath();c.arc(px,py,5.5,0,6.2832);c.fill();
+ c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.arc(px,py,5.5,0,6.2832);c.stroke();
+}
+function sup(e){var map={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+ return String(e).split("").map(function(ch){return map[ch]||ch;}).join("");}
+
+/* ---------- signal view ---------- */
+var sig=document.getElementById("sig"), sctx=sig.getContext("2d");
+var BITS=[1,0,1,1,0,1,0,0,1,1,1,0,1,0,1,0,0,1,0,1,1,0,0,1];
+var scroll=0, lastT=0;
+function drawSig(dt,st){
+ var dpr=Math.min(window.devicePixelRatio||1,2), W=sig.clientWidth||600, H=sig.clientHeight||150;
+ if(sig.width!==Math.round(W*dpr)||sig.height!==Math.round(H*dpr)){sig.width=Math.round(W*dpr);sig.height=Math.round(H*dpr);}
+ var c=sctx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+ var D=st.dim/100;
+ /* eye row */
+ c.fillStyle="#f7fbfd";c.fillRect(0,0,W,54);
+ c.fillStyle="rgba(255,246,207,"+(0.25+0.7*D).toFixed(2)+")";c.fillRect(0,8,W,38);
+ c.fillStyle="#17324d";c.font="700 12px Segoe UI,Arial";c.fillText("what your eye sees",10,24);
+ c.fillStyle="#5d7385";c.font="12px Segoe UI,Arial";c.fillText("steady light — no flicker",10,40);
+ /* detector row */
+ c.fillStyle="#17324d";c.font="700 12px Segoe UI,Arial";c.fillText("what the photodetector sees",10,80);
+ var base=118, amp=26, per=st.slow?64:9;
+ scroll+=dt*(st.slow?26:180); if(scroll>per*BITS.length) scroll-=per*BITS.length;
+ c.strokeStyle="#087f8c";c.lineWidth=2.4;c.beginPath();
+ var x0=-scroll, idx=0;
+ c.moveTo(0,base);
+ for(var x=x0;x<W+per;x+=per){
+   var bit=BITS[((idx% BITS.length)+BITS.length)%BITS.length];
+   var y=base-amp*bit;
+   c.lineTo(Math.max(0,x),y); c.lineTo(Math.min(W,x+per),y);
+   if(st.slow&&x>10&&x<W-20){c.fillStyle=bit?"#0e9aa7":"#8fa6b4";c.font="700 12px Segoe UI,Arial";c.fillText(bit?"1":"0",x+per/2-3,base+16);}
+   idx++;
+ }
+ c.stroke();
+ c.fillStyle="#8fa6b4";c.font="11px Segoe UI,Arial";
+ c.fillText(st.slow?"slowed down: each pulse is one bit":"20 million pulses per second",10,H-4);
+ document.getElementById("sigNote").textContent=st.slow?"Slowed down — the same light, spread out so you can read the bits":"Real time — the light looks perfectly steady";
+}
+
+/* ---------- controls ---------- */
+var chips=document.getElementById("deviceChips");
+Object.keys(DEV).forEach(function(k){
+ var b=document.createElement("button");b.className="chip";b.type="button";
+ b.textContent=DEV[k].name;b.setAttribute("aria-pressed",k===state.dev?"true":"false");
+ b.onclick=function(){state.dev=k;syncChips();sync();};chips.appendChild(b);
+});
+function syncChips(){[].forEach.call(chips.children,function(b,i){b.setAttribute("aria-pressed",Object.keys(DEV)[i]===state.dev?"true":"false");});}
+var distIn=document.getElementById("dist"), dimIn=document.getElementById("dim"), blockIn=document.getElementById("block");
+distIn.oninput=function(){state.dist[state.dev]=parseFloat(distIn.value);sync();};
+dimIn.oninput=function(){state.dim=parseFloat(dimIn.value);sync();};
+blockIn.onchange=function(){state.block=blockIn.checked;sync();};
+document.getElementById("slow").onclick=function(){state.slow=!state.slow;this.setAttribute("aria-pressed",state.slow?"true":"false");this.textContent=state.slow?"Back to real time":"Slow it down";};
+function sync(){
+ distIn.value=state.dist[state.dev];
+ document.getElementById("distOut").textContent=state.dist[state.dev].toFixed(1);
+ document.getElementById("dimOut").textContent=Math.round(state.dim);
+ var res=drawScene(state);
+ renderNumbers(state,res);
+ drawChart(state);
+}
+/* ---------- quiz ---------- */
+var QS=[
+ {q:"The room looks perfectly steady while the lamp is sending data. Why?",
+  o:["The lamp only switches when the room is dark","It switches far faster than the eye can follow, so the eye averages the light","The data is carried on a colour the eye cannot see","The receiver filters the flicker out before it reaches the eye"],a:1,
+  r:"The modulation runs at millions of pulses per second — far above the roughly 100 Hz where flicker becomes visible. The eye integrates the light, so brightness looks constant while the detector, which is fast enough to follow each pulse, reads every one."},
+ {q:"You put a box between the lamp and the laptop. What happens to the received optical power?",
+  o:["It falls by half","It falls to almost zero","It stays the same, the light just scatters","It rises, because reflections add"],a:1,
+  r:"This model has one line-of-sight path. Block it and almost no signal light reaches the detector — only ambient light does. Reflections in a real room would deliver a little light, but far weaker and smeared in time."},
+ {q:"You dim the lamp to 50%. What happens to the received power and to the SNR?",
+  o:["Power halves (−3 dB) and SNR falls by about 6 dB","Power halves and SNR falls by about 3 dB","Both halve, so SNR is unchanged","Neither changes; dimming only affects the room"],a:0,
+  r:"The signal photocurrent is proportional to optical power, so at half the power the signal power is a quarter: −6 dB in SNR. Halving the light costs you twice in dB."},
+ {q:"Why does the printer have a transmitter as well as a receiver?",
+  o:["To light the room when the lamp is off","To send its status and acknowledgements back","To boost the downlink signal","To keep the LED at the right temperature"],a:1,
+  r:"A one-way link cannot confirm anything. The printer returns its status — job accepted, ink level — on a low-rate infrared uplink, which also keeps its light out of the visible band so it does not add glare."},
+ {q:"At the same distance, which has the harder job: the TV at 100 Mbit/s or the printer at 5 Mbit/s?",
+  o:["The printer, because it must also transmit","The TV, because a wider bandwidth lets in more noise","They are equally hard, the distance is the same","Neither, the bit rate does not affect the link"],a:1,
+  r:"Both shot noise and thermal noise grow in proportion to the bandwidth B, so a 20× wider band costs about 13 dB of SNR. The TV needs a much cleaner signal than the printer to hit the same error rate."}
+];
+var quiz=document.getElementById("quiz");
+QS.forEach(function(item,qi){
+ var wrap=document.createElement("div");wrap.className="q";
+ var p=document.createElement("p");p.className="qt";p.textContent=(qi+1)+". "+item.q;wrap.appendChild(p);
+ var fb=document.createElement("p");fb.className="fb";
+ item.o.forEach(function(txt,oi){
+   var b=document.createElement("button");b.className="opt";b.type="button";b.textContent=txt;
+   b.onclick=function(){
+     if(wrap.dataset.done)return;wrap.dataset.done="1";
+     [].forEach.call(wrap.querySelectorAll(".opt"),function(x,i){if(i===item.a)x.classList.add("right");});
+     if(oi!==item.a)b.classList.add("wrong");
+     fb.innerHTML="<b>"+(oi===item.a?"Correct.":"Not quite.")+"</b> "+item.r;fb.classList.add("show");
+   };
+   wrap.appendChild(b);
+ });
+ wrap.appendChild(fb);quiz.appendChild(wrap);
+});
+/* ---------- nav + loop ---------- */
+var links=[].slice.call(document.querySelectorAll("nav.jump a"));
+var secs=links.map(function(a){return document.querySelector(a.getAttribute("href"));});
+function navUpdate(){var y=window.scrollY+140,idx=0;secs.forEach(function(s,i){if(s&&s.offsetTop<=y)idx=i;});links.forEach(function(a,i){a.classList.toggle("on",i===idx);});}
+window.addEventListener("scroll",navUpdate,{passive:true});
+var rt;
+window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){drawChart(state);drawSig(0,state);},120);});
+if(window.ResizeObserver){new ResizeObserver(function(){clearTimeout(rt);rt=setTimeout(function(){drawChart(state);},80);}).observe(chart);}
+var payProg=0, lastFrame=0;
+function loop(ts){
+ var dt=Math.min(0.05,(ts-lastFrame)/1000||0.016);lastFrame=ts;
+ var st=state, res=drawScene(st);
+ var v=res.v;
+ var rate=(v==="up"?14:(v==="marg"?4:0));
+ payProg=Math.min(100,payProg+dt*rate);
+ payBar.style.width=payProg.toFixed(1)+"%";
+ payPct.textContent=Math.round(payProg)+"%";
+ /* bits along the beam */
+ var kids=bitsLayer.children, t=ts/1000*0.34;
+ for(var i=0;i<kids.length;i++){
+   var f=((t+i/kids.length)%1);
+   var bx=220+(res.x-220)*f, byy=24+(res.by-24)*f;
+   kids[i].setAttribute("x",(bx-2.5).toFixed(1));
+   kids[i].setAttribute("y",(byy-2.5).toFixed(1));
+   kids[i].setAttribute("fill",v==="up"?"#0e9aa7":(v==="marg"?"#d9a03a":"#bd3d48"));
+   kids[i].setAttribute("opacity",(st.block&&f>0.55)?"0":(v==="lost"?"0.35":"0.95"));
+ }
+ uplinkLine.setAttribute("stroke-dashoffset",(-ts/60).toFixed(1));
+ drawSig(dt,st);
+ requestAnimationFrame(loop);
+}
+sync();syncChips();navUpdate();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
