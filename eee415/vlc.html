@@ -306,7 +306,7 @@ function drawScene(st){
    groups[k].setAttribute("opacity",sel?"1":"0.42");
    groups[k].querySelector(".selring").setAttribute("opacity",sel?"0.22":"0");
    labels[k].setAttribute("x",sel?x:devX(k,st.dist[k]));
-   labels[k].setAttribute("opacity",sel?"1":"0.45");
+   labels[k].setAttribute("opacity",sel?"1":(Math.abs((sel?x:devX(key,st.dist[key]))-devX(k,st.dist[k]))<48?"0":"0.45"));
  });
  var by=top+4;
  if(st.block){
