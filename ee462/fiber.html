@@ -36,6 +36,7 @@ svg.scene{width:100%;height:auto;display:block;border:1px solid var(--line);bord
 .ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:650;font-size:.92rem;margin-bottom:6px}
 .ctl label b{color:var(--teal);font-variant-numeric:tabular-nums}
 .ctl input[type=range]{width:100%;accent-color:var(--teal);margin:0}
+.band{display:block;color:var(--muted);font-size:.76rem;margin-top:4px;font-variant-numeric:tabular-nums}
 .status{border-radius:12px;padding:11px 13px;font-weight:650;display:flex;align-items:center;gap:9px;font-size:.95rem}
 .status .dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
 .status.up{background:#e7f6ee;color:#116b48;border:1px solid #bfe6d1}
@@ -167,11 +168,12 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:10px 16px 4
     <div>
       <div class="ctl">
         <label for="n1">Core index n₁ <b><span id="n1o">1.480</span></b></label>
-        <input id="n1" type="range" min="1.40" max="1.62" step="0.002" value="1.48">
+        <input id="n1" type="range" min="1.40" max="1.62" step="0.001" value="1.48">
       </div>
       <div class="ctl">
         <label for="n2">Cladding index n₂ <b><span id="n2o">1.460</span></b></label>
-        <input id="n2" type="range" min="1.30" max="1.60" step="0.002" value="1.46">
+        <input id="n2" type="range" min="1.37" max="1.47" step="0.001" value="1.46">
+        <small class="band" id="n2band">tied to the core: 0.010 to 0.030 below it</small>
       </div>
       <div class="ctl">
         <label for="th1">Angle of incidence θ₁ <b><span id="th1o">20</span>°</b></label>
@@ -318,11 +320,12 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:10px 16px 4
     <div>
       <div class="ctl">
         <label for="n1b">Core index n₁ <b><span id="n1bo">1.480</span></b></label>
-        <input id="n1b" type="range" min="1.40" max="1.62" step="0.002" value="1.48">
+        <input id="n1b" type="range" min="1.40" max="1.62" step="0.001" value="1.48">
       </div>
       <div class="ctl">
         <label for="n2b">Cladding index n₂ <b><span id="n2bo">1.460</span></b></label>
-        <input id="n2b" type="range" min="1.30" max="1.60" step="0.002" value="1.46">
+        <input id="n2b" type="range" min="1.37" max="1.47" step="0.001" value="1.46">
+        <small class="band" id="n2bband">tied to the core: 0.010 to 0.030 below it</small>
       </div>
       <div class="ctl">
         <label for="launch">Launch angle in air θ <b><span id="launcho">10</span>°</b></label>
@@ -767,16 +770,26 @@ function drawFiber(){
 
 /* ---------- index sliders, shared by both sections ---------- */
 var SL=["n1","n1b"],SL2=["n2","n2b"];
+var GAPMIN=0.010,GAPMAX=0.030;
 function setIdx(src){
   var n1,n2;
   if(src&&SL.indexOf(src)>=0){n1=parseFloat($(src).value);n2=parseFloat($(SL2[0]).value);}
   else if(src&&SL2.indexOf(src)>=0){n1=parseFloat($(SL[0]).value);n2=parseFloat($(src).value);}
   else{n1=parseFloat($(SL[0]).value);n2=parseFloat($(SL2[0]).value);}
-  if(n2>n1-0.002)n2=n1-0.002;
-  if(n2<1.30)n2=1.30;
+  /* the cladding is tied to the core: 0.010 to 0.030 below it, never at or above it */
+  var lo=n1-GAPMAX,hi=n1-GAPMIN;
+  if(n2>hi)n2=hi;
+  if(n2<lo)n2=lo;
   S.n1=n1;S.n2=n2;
   SL.forEach(function(id){$(id).value=n1;$(id+"o").textContent=f(n1,3);});
-  SL2.forEach(function(id){$(id).value=n2;$(id+"o").textContent=f(n2,3);});
+  SL2.forEach(function(id){
+    var e=$(id);
+    e.min=lo.toFixed(3);e.max=hi.toFixed(3);e.step="0.001";
+    e.value=n2;
+    $(id+"o").textContent=f(n2,3);
+    var band=$(id+"band");
+    if(band)band.textContent="allowed "+f(lo,3)+" to "+f(hi,3)+", always below the core";
+  });
   drawAll();
 }
 
@@ -837,7 +850,8 @@ function drawModes(){
     note="V = "+f(V,2)+": roughly V\u00b2/2 = "+grp(M)+" modes, each with its own path length. That is why the drawing turns into a thicket of rays. The ray angles are exaggerated so a few bounces fit on screen.";
   }
   if(!single&&S.dia<12){
-    note+=" With a smaller index step (move n\u2082 closer to n\u2081 in Step 1) the same core would be single mode: NA falls, V falls with it.";
+    var dcut=2.405*(S.lam/1000)/(Math.PI*na);
+    note+=" Single mode needs V under 2.405, which at these indices means a core under about "+f(dcut,1)+" \u00b5m at "+S.lam+" nm.";
   }
   $("modeNote").textContent=note;
 }
