@@ -102,6 +102,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:10px 16px 4
   <nav class="jump" aria-label="Page sections">
     <a href="#idea" class="on">The idea</a>
     <a href="#tir">Reflection</a>
+    <a href="#fiber">The fiber</a>
     <a href="#na">Acceptance</a>
     <a href="#modes">Modes</a>
     <a href="#profile">Step vs graded</a>
@@ -219,8 +220,77 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:10px 16px 4
   <div class="note" style="margin-top:14px"><b>Assumption.</b> A perfectly flat boundary between two uniform media. Real core-cladding boundaries have roughness and a thin transition, so a little light still leaks past the critical angle, which is why a bent fiber loses light even when the geometry says it should not.</div>
 </section>
 
-<section class="card" id="na">
+<section class="card" id="fiber">
   <div class="eyebrow">Step 2</div>
+  <h2>The fiber itself</h2>
+  <p class="lead">Step 1 was one flat boundary. A fiber is that same boundary wrapped around a core, so the ray meets it again and again and never gets out.</p>
+  <div class="scene-wrap">
+    <div>
+      <svg class="scene" id="fibSvg" viewBox="0 0 440 300" role="img" aria-label="A length of fiber: a core running between cladding above and below, with a ray entering at the face and bouncing along inside the core by total internal reflection.">
+        <rect x="0" y="0" width="440" height="300" fill="#f7fbfd"/>
+        <rect x="30" y="70" width="400" height="160" fill="#dfeef5" stroke="#a8c3d0"/>
+        <rect id="fibCore" x="30" y="132" width="400" height="36" fill="#cfe9f0" stroke="#8fb4c4"/>
+        <text x="332" y="90" font-size="12" font-weight="700" fill="#6b8598">cladding n₂</text>
+        <text x="332" y="216" font-size="12" font-weight="700" fill="#0e7f8c">core n₁</text>
+        <line x1="30" y1="70" x2="30" y2="230" stroke="#17324d" stroke-width="3"/>
+        <text x="32" y="248" font-size="11" fill="#6b8598">fiber face</text>
+        <line id="fibNormal" x1="0" y1="0" x2="0" y2="0" stroke="#a8c3d0" stroke-width="1.3" stroke-dasharray="4 4"/>
+        <line id="fibCrit" x1="0" y1="0" x2="0" y2="0" stroke="#bd3d48" stroke-width="1.4" stroke-dasharray="4 4"/>
+        <path id="fibArcW" d="" fill="none" stroke="#0e9aa7" stroke-width="1.6"/>
+        <path id="fibArcC" d="" fill="none" stroke="#bd3d48" stroke-width="1.2" opacity=".7"/>
+        <polyline id="fibRay" points="30,150 30,150" fill="none" stroke="#0e9aa7" stroke-width="3"/>
+        <text id="fibLabW" font-size="12" font-weight="700" fill="#0b6f7a"></text>
+        <text id="fibLabC" font-size="11" font-weight="700" fill="#bd3d48"></text>
+        <text id="fibTag" x="420" y="288" font-size="11" font-weight="700" fill="#16845b" text-anchor="end"></text>
+      </svg>
+    </div>
+    <div>
+      <div class="ctl">
+        <label for="fangle">Launch angle in air θ <b><span id="fangleo">12</span>°</b></label>
+        <input id="fangle" type="range" min="0" max="30" step="0.5" value="12">
+      </div>
+      <div id="fibStatus" class="status up"><span class="dot"></span><span id="fibStatusText">Guided</span></div>
+      <p class="reason" id="fibNote"></p>
+      <div class="stats">
+        <div class="stat"><small>Angle at the wall</small><b id="sWall">80.4°</b></div>
+        <div class="stat"><small>Critical angle</small><b id="sThc3">80.6°</b></div>
+        <div class="stat"><small>Bounces per metre</small><b id="sBounce">—</b></div>
+      </div>
+      <p class="reason">The indices come from the sliders in Step 1, so the critical angle you set there is the one this ray has to beat.</p>
+    </div>
+  </div>
+
+  <div class="kt" data-open="0">
+    <button class="ktbtn" type="button" data-kt><span>Why the ray stays inside</span><span class="ktmark">Figure inside</span></button>
+    <div class="ktbody">
+      <p>Every time the ray reaches the wall it is doing exactly what Step 1 showed, at an angle past the critical angle. Nothing reflects it in the ordinary sense: there is simply no refracted direction left, so the boundary has to return it.</p>
+      <svg viewBox="0 0 440 150" role="img" aria-label="Two bounces inside a core, with the normal drawn at each bounce and the angle to the normal always larger than the critical angle.">
+        <rect x="0" y="0" width="440" height="150" fill="#f7fbfd"/>
+        <rect x="20" y="30" width="400" height="90" fill="#dfeef5" stroke="#a8c3d0"/>
+        <rect x="20" y="60" width="400" height="30" fill="#cfe9f0" stroke="#8fb4c4"/>
+        <polyline points="20,75 110,60 200,90 290,60 380,90" fill="none" stroke="#0e9aa7" stroke-width="2.6"/>
+        <g stroke="#a8c3d0" stroke-width="1.2" stroke-dasharray="3 3">
+          <line x1="110" y1="38" x2="110" y2="82"/><line x1="200" y1="68" x2="200" y2="112"/>
+        </g>
+        <text x="114" y="36" font-size="10" fill="#6b8598">normal</text>
+        <text x="150" y="140" font-size="11" fill="#6b8598">the angle to the normal stays above θc at every hit</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="eqlist">
+    <div class="eqrow"><div class="name">The angle that matters is at the wall, not at the face</div>
+      <div class="mth"><i>θ</i><sub>wall</sub> = 90° − <i>θ</i><sub>core</sub>, &nbsp; guided while <i>θ</i><sub>wall</sub> ≥ <i>θ</i><sub>c</sub></div>
+      <small>A ray that runs nearly along the axis meets the wall almost head-on: a large wall angle, safe. A ray that enters steeply runs across the core and meets the wall at a small angle, which is the case that leaks.</small></div>
+    <div class="eqrow"><div class="name">How often it hits the wall</div>
+      <div class="mth"><i>N</i> = <span class="frac"><span>1</span><span>2<i>a</i> tan <i>θ</i><sub>core</sub></span></span></div>
+      <small>a is the core radius. For the 25 µm radius of a 50 µm core the count runs into the hundreds of thousands per metre, which is why the drawing can only show a few of them.</small></div>
+  </div>
+  <div class="note" style="margin-top:14px"><b>Assumption.</b> A straight fiber with a perfect boundary, and a meridional ray that stays in one plane through the axis. Bend the fiber and the angle at the outer wall changes, which is how macrobending loss starts; that is a separate effect and is not drawn here.</div>
+</section>
+
+<section class="card" id="na">
+  <div class="eyebrow">Step 3</div>
   <h2>Getting in: the acceptance cone</h2>
   <p class="lead">The front face is a second refraction. Only a ray steep enough in the core to clear the critical angle at the wall will be guided, and that sets a maximum launch angle in air.</p>
   <div class="scene-wrap">
@@ -304,7 +374,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:10px 16px 4
 </section>
 
 <section class="card" id="modes">
-  <div class="eyebrow">Step 3</div>
+  <div class="eyebrow">Step 4</div>
   <h2>One path or many</h2>
   <p class="lead">Shrink the core, or lengthen the wavelength, and at some point only one ray can exist. That crossing is the single-mode limit.</p>
   <div class="scene-wrap">
@@ -374,7 +444,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:10px 16px 4
 </section>
 
 <section class="card" id="profile">
-  <div class="eyebrow">Step 4</div>
+  <div class="eyebrow">Step 5</div>
   <h2>Step index against graded index</h2>
   <p class="lead">Same launch, same length. The step-index ray travels straight lines and covers different distances; the graded-index ray bends continuously, and its paths nearly re-converge at the end.</p>
   <div class="two">
@@ -435,7 +505,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:10px 16px 4
 </section>
 
 <section class="card" id="race">
-  <div class="eyebrow">Step 5</div>
+  <div class="eyebrow">Step 6</div>
   <h2>The race: one pulse, three fibers</h2>
   <p class="lead">The same short pulse launched into all three. What comes out the far end is the whole argument for graded index and for single mode.</p>
   <svg class="scene" id="raceSvg" viewBox="0 0 456 312" role="img" aria-label="Three output pulses on one time axis: a very wide pulse from step-index multimode, a narrow one from graded-index multimode, and the narrowest from single mode.">
@@ -479,7 +549,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:10px 16px 4
 (function(){
 "use strict";
 var D2R=Math.PI/180,R2D=180/Math.PI,C=2.998e8,NS="http://www.w3.org/2000/svg";
-var S={n1:1.48,n2:1.46,th1:20,launch:10,dia:50,lam:850,L:1.0,tau:0.10,pang:8};
+var S={n1:1.48,n2:1.46,th1:20,launch:10,fangle:12,dia:50,lam:850,L:1.0,tau:0.10,pang:8};
 function $(id){return document.getElementById(id);}
 function clamp(v,a,b){return v<a?a:(v>b?b:v);}
 function f(v,d){return v.toFixed(d);}
@@ -620,6 +690,79 @@ function drawNA(){
   $("naNote").textContent=guided
     ? "sin \u03b8 = "+f(Math.sin(th),3)+" is under sin \u03b8a = "+f(na,3)+", so the ray enters the core at "+f(tc*R2D,1)+"\u00b0 to the axis and meets the wall at "+f(wallAngle,1)+"\u00b0 from the normal, past the critical angle of "+f(thc*R2D,1)+"\u00b0. It keeps bouncing to the far end."
     : "sin \u03b8 = "+f(Math.sin(th),3)+" is over sin \u03b8a = "+f(na,3)+". The ray still enters, at "+f(tc*R2D,1)+"\u00b0 to the axis, but it then meets the wall at only "+f(wallAngle,1)+"\u00b0 from the normal, short of the "+f(thc*R2D,1)+"\u00b0 it needs, so it refracts out at the first wall.";
+}
+
+/* ---------- 2. the fiber itself ---------- */
+function drawFiber(){
+  var n1=S.n1,n2=S.n2,th=S.fangle*D2R,thc=thcOf(n1,n2),tmax=Math.PI/2-thc;
+  var tc=Math.asin(clamp(Math.sin(th)/n1,-1,1));
+  var guided=(Math.abs(th)<1e-6)||(tc<=tmax+1e-9);
+  var fx=30,cy=150,half=18,X1=430,L=95;
+  var pts=[[fx-L*Math.cos(th),cy-L*Math.sin(th)],[fx,cy]];
+  var bx=null,by=null,tanT=Math.tan(tc);
+  if(Math.abs(tc)<1e-4){
+    pts.push([X1,cy]);
+  }else{
+    var step=2*half/tanT,firstX=fx+half/tanT,x,y,d,guard=0;
+    if(firstX>X1){pts.push([X1,cy+(X1-fx)*tanT]);}
+    else if(!guided){
+      bx=firstX;by=cy+half;pts.push([bx,by]);
+      var th2=Math.asin(clamp(n1*Math.sin(Math.PI/2-tc)/n2,-1,1));
+      var t2=Math.min((292-by)/Math.max(0.05,Math.cos(th2)),(X1-bx)/Math.max(0.05,Math.sin(th2)));
+      pts.push([bx+t2*Math.sin(th2),by+t2*Math.cos(th2)]);
+    }else{
+      bx=firstX;by=cy+half;pts.push([bx,by]);x=bx;y=by;d=-1;
+      while(x<X1&&guard++<40){
+        var nx=x+step,ny=(d>0)?cy+half:cy-half;
+        if(nx>X1){var fr=(X1-x)/step;pts.push([X1,y+fr*(ny-y)]);break;}
+        pts.push([nx,ny]);x=nx;y=ny;d=-d;
+      }
+    }
+  }
+  var poly="",i;
+  for(i=0;i<pts.length;i++)poly+=(i?" ":"")+f(pts[i][0],1)+","+f(pts[i][1],1);
+  $("fibRay").setAttribute("points",poly);
+  $("fibRay").setAttribute("stroke",guided?"#0e9aa7":"#bd3d48");
+  if(bx!==null){
+    var wa=Math.PI/2-tc;
+    setLine("fibNormal",bx,by-50,bx,by+50);
+    $("fibArcW").setAttribute("d",arcUp(bx,by,40,0,wa));
+    setLine("fibCrit",bx,by,bx+52*Math.sin(thc),by+52*Math.cos(thc));
+    $("fibArcC").setAttribute("d",arcDn(bx,by,40,0,thc));
+    $("fibLabW").setAttribute("x",f(bx+10,1));$("fibLabW").setAttribute("y",f(by-52,1));
+    $("fibLabW").setAttribute("text-anchor","start");
+    $("fibLabW").textContent="\u03b8wall = "+f(90-tc*R2D,1)+"\u00b0";
+    $("fibLabC").setAttribute("x",f(bx+52*Math.sin(thc)+6,1));
+    $("fibLabC").setAttribute("y",f(by+52*Math.cos(thc)+13,1));
+    $("fibLabC").setAttribute("text-anchor","start");
+    $("fibLabC").textContent="\u03b8c = "+f(thc*R2D,1)+"\u00b0";
+    $("fibNormal").style.display="";$("fibArcW").style.display="";
+    $("fibArcC").style.display="";
+    $("fibCrit").style.display="";$("fibLabW").style.display="";$("fibLabC").style.display="";
+  }else{
+    $("fibNormal").style.display="none";$("fibArcW").style.display="none";
+    $("fibArcC").style.display="none";
+    $("fibCrit").style.display="none";$("fibLabW").style.display="none";$("fibLabC").style.display="none";
+  }
+  var st=$("fibStatus"),tx=$("fibStatusText");
+  if(guided){st.className="status up";tx.textContent="Guided: every hit is total internal reflection";}
+  else{st.className="status lost";tx.textContent="Not guided: it leaks out at the first wall";}
+  $("fibTag").textContent=guided?"bouncing along the core":"escapes into the cladding";
+  $("fibTag").setAttribute("fill",guided?"#16845b":"#bd3d48");
+  var wallAng=(bx===null)?null:90-tc*R2D;
+  $("sWall").textContent=(wallAng===null)?"\u2014":f(wallAng,1)+"\u00b0";
+  $("sThc3").textContent=f(thc*R2D,1)+"\u00b0";
+  var nb=(tc<0.01)?null:1/(2*25e-6*Math.tan(tc));
+  $("sBounce").textContent=(!guided)?"none, it leaves":((nb===null)?"straight down the axis":grp(nb));
+  var note;
+  if(nb===null){
+    note="Launched straight down the axis, so the ray never touches the wall at all: it runs to the far end along the core.";
+  }else if(guided){
+    note="At "+f(S.fangle,1)+"\u00b0 in air the ray enters the core at "+f(tc*R2D,1)+"\u00b0 to the axis, so it meets the wall at "+f(wallAng,1)+"\u00b0 from the normal, which is past the critical angle of "+f(thc*R2D,1)+"\u00b0. In one metre of a 50 \u00b5m core it would hit that wall about "+grp(nb)+" times, and every one of them is total internal reflection.";
+  }else{
+    note="At "+f(S.fangle,1)+"\u00b0 in air the ray enters at "+f(tc*R2D,1)+"\u00b0 to the axis and meets the wall at only "+f(wallAng,1)+"\u00b0 from the normal. That is short of the "+f(thc*R2D,1)+"\u00b0 it needs, so the first hit lets it out into the cladding and the fiber loses it.";
+  }
+  $("fibNote").textContent=note;
 }
 
 /* ---------- index sliders, shared by both sections ---------- */
@@ -864,7 +1007,7 @@ function buildQuiz(){
 }
 
 /* ---------- wiring ---------- */
-function drawAll(){drawTIR();drawNA();drawModes();drawProfile();drawRace();}
+function drawAll(){drawTIR();drawFiber();drawNA();drawModes();drawProfile();drawRace();}
 function bindRange(id,key,dec,after){
   var e=$(id);
   e.addEventListener("input",function(){
@@ -875,6 +1018,7 @@ function bindRange(id,key,dec,after){
   });
 }
 bindRange("th1","th1",1);
+bindRange("fangle","fangle",1);
 bindRange("launch","launch",1);
 bindRange("dia","dia",1);
 bindRange("lam","lam",0);
