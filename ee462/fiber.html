@@ -438,12 +438,12 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:10px 16px 4
   <div class="eyebrow">Step 5</div>
   <h2>The race: one pulse, three fibers</h2>
   <p class="lead">The same short pulse launched into all three. What comes out the far end is the whole argument for graded index and for single mode.</p>
-  <svg class="scene" id="raceSvg" viewBox="0 0 440 312" role="img" aria-label="Three output pulses on one time axis: a very wide pulse from step-index multimode, a narrow one from graded-index multimode, and the narrowest from single mode.">
-    <rect x="0" y="0" width="440" height="312" fill="#f7fbfd"/>
+  <svg class="scene" id="raceSvg" viewBox="0 0 456 312" role="img" aria-label="Three output pulses on one time axis: a very wide pulse from step-index multimode, a narrow one from graded-index multimode, and the narrowest from single mode.">
+    <rect x="0" y="0" width="456" height="312" fill="#f7fbfd"/>
     <g id="raceGrid"></g>
     <g id="raceTraces"></g>
     <g id="raceLabels"></g>
-    <line x1="62" y1="262" x2="418" y2="262" stroke="#a8c3d0" stroke-width="1.4"/>
+    <line x1="62" y1="262" x2="428" y2="262" stroke="#a8c3d0" stroke-width="1.4"/>
     <text x="62" y="298" font-size="10" fill="#6b8598" id="raceAxisLab">time from launch, ns</text>
   </svg>
   <div class="two">
@@ -769,7 +769,7 @@ function drawRace(){
   var tGI=(n1*Lm*d*d/(8*C))*1e9+0.8*S.L;
   var outSI=S.tau+tSI,outGI=S.tau+tGI,outSM=S.tau;
   var Tmax=niceMax(outSI*1.12);
-  var X0=62,X1=418,amp=28;
+  var X0=62,X1=428,amp=28;
   var sc=(X1-X0)/Tmax;
   var g=$("raceGrid");clear(g);
   var i;
@@ -802,7 +802,7 @@ function drawRace(){
       el("polyline",{points:s,fill:"none",stroke:ln.col,"stroke-width":2.4},t);
     }
     el("text",{x:X0+2,y:ln.y-amp-8,"font-size":"11","font-weight":"700",fill:ln.lab},lb).textContent=ln.name;
-    el("text",{x:X1,y:ln.y-amp-8,"text-anchor":"end","font-size":"11","font-weight":"700",fill:ln.lab},lb).textContent=(ln.w<1?f(ln.w,2):f(ln.w,1))+" ns";
+    el("text",{x:X1-10,y:ln.y-amp-8,"text-anchor":"end","font-size":"11","font-weight":"700",fill:ln.lab},lb).textContent=(ln.w<1?f(ln.w,2):f(ln.w,1))+" ns";
   }
   $("raceAxisLab").textContent="time from launch, ns \u00b7 pulse width measured at half maximum";
   $("raceAxisLab").textContent="time from launch, ns";
