@@ -1,1067 +1,699 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Optical Fibers · Interactive Study Page | Dr. Ahmed Farghal</title>
-<meta name="description" content="Build an optical fiber from first principles: total internal reflection and the critical angle, the acceptance cone and numerical aperture, single mode against multimode, step against graded index, and a pulse racing through all three.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Optical Fiber – Virtual Laboratory</title>
 <style>
-:root{--ink:#17324d;--muted:#5d7385;--teal:#087f8c;--teal2:#0e9aa7;--bg:#f3f7fa;--card:#fff;--line:#d9e3e9;--good:#16845b;--bad:#bd3d48;--gold:#c58b22;--navy:#102f49;--shadow:0 8px 28px #193b5510}
+:root{--ink:#18364d;--teal:#087f8c;--teal-dark:#075e66;--line:#d7e2e9;--bg:#f3f7fa}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,Arial,sans-serif;-webkit-text-size-adjust:100%}
-button{font:inherit;cursor:pointer;border:1px solid var(--teal);border-radius:10px;padding:9px 15px;background:var(--teal);color:#fff;font-weight:650}
-button.ghost{background:#fff;color:var(--teal)}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f2bd55;outline-offset:2px}
-header.top{background:var(--navy);color:#fff;padding:22px max(18px,calc((100% - 1120px)/2)) 0}
-header.top h1{font-size:clamp(1.3rem,3.4vw,1.9rem);margin:0 0 4px;line-height:1.2}
-header.top p{margin:0;color:#cfe1ea;font-size:.92rem}
-nav.jump{display:flex;gap:6px;overflow-x:auto;margin:16px 0 0;padding-bottom:0}
-nav.jump a{flex:0 0 auto;color:#d7e9ef;text-decoration:none;font-size:.86rem;font-weight:600;padding:9px 12px;border-radius:9px 9px 0 0;background:#173f5b}
-nav.jump a.on{background:var(--bg);color:var(--teal)}
-main{max-width:1120px;margin:0 auto;padding:20px 16px 60px}
-h2{font-size:clamp(1.2rem,2.6vw,1.55rem);margin:0 0 6px;color:#07536b}
-h3{font-size:1.02rem;margin:0 0 6px;color:#164c63}
-p{margin:8px 0}
-.lead{color:var(--muted);margin:0 0 14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.4vw,22px);box-shadow:var(--shadow);margin:0 0 18px}
-.bigpicture p{font-size:1.02rem;margin:0 0 10px}
-.eyebrow{color:var(--teal);font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
-.scene-wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
-@media(max-width:820px){.scene-wrap{grid-template-columns:1fr}}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:820px){.two{grid-template-columns:1fr}}
-svg.scene{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:14px;background:#f7fbfd}
-.ctl{margin:0 0 14px}
-.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:650;font-size:.92rem;margin-bottom:6px}
-.ctl label b{color:var(--teal);font-variant-numeric:tabular-nums}
-.ctl input[type=range]{width:100%;accent-color:var(--teal);margin:0}
-.band{display:block;color:var(--muted);font-size:.76rem;margin-top:4px;font-variant-numeric:tabular-nums}
-.status{border-radius:12px;padding:11px 13px;font-weight:650;display:flex;align-items:center;gap:9px;font-size:.95rem}
-.status .dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
-.status.up{background:#e7f6ee;color:#116b48;border:1px solid #bfe6d1}
-.status.up .dot{background:var(--good)}
-.status.marg{background:#fdf3e0;color:#8a5c0d;border:1px solid #f0dcb4}
-.status.marg .dot{background:var(--gold)}
-.status.lost{background:#fbeaec;color:#95282f;border:1px solid #f0c8cc}
-.status.lost .dot{background:var(--bad)}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0 4px}
-.stat{background:#f2f7f9;border-radius:11px;padding:10px 12px}
-.stat small{display:block;color:var(--muted);font-size:.74rem;letter-spacing:.02em;text-transform:uppercase;font-weight:700}
-.stat b{display:block;font-size:1.04rem;font-variant-numeric:tabular-nums;margin-top:2px}
-.stat b i{font-style:normal;font-weight:600;color:var(--muted);font-size:.8rem}
-.reason{color:var(--muted);font-size:.9rem;margin:8px 0 0}
-.eqlist{display:grid;gap:12px;margin-top:6px}
-.eqrow{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
-.eqrow .name{font-weight:700;font-size:.9rem;color:#164c63}
-.eqrow .mth{font-size:1.06rem;margin:6px 0;overflow-x:auto}
-.eqrow small{color:var(--muted);font-size:.86rem;display:block}
-.mth{font-family:"Cambria Math","Latin Modern Math",Georgia,"Times New Roman",serif;line-height:1.9}
-.mth i{font-style:italic}
-.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .22em;line-height:1.25}
-.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .32em}
-.frac>span:last-child{padding:0 .32em}
-.sqrt{border-top:1px solid currentColor;padding:0 .18em;margin-left:-.06em}
-.note{border-left:4px solid var(--gold);background:#fff8e9;border-radius:0 12px 12px 0;padding:11px 14px;font-size:.92rem}
-.note.teal{border-color:var(--teal);background:#eef7f7}
-.kt{border:1px solid var(--line);border-radius:12px;background:#fff;margin:10px 0;overflow:hidden}
-.ktbtn{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;color:var(--ink);border:0;border-radius:0;padding:11px 13px;font-weight:700;font-size:.94rem}
-.ktbtn:hover{background:#f4f9fa}
-.ktmark{color:var(--teal);font-size:.76rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
-.ktbody{display:none;padding:0 13px 13px;border-top:1px solid var(--line)}
-.kt[data-open="1"] .ktbody{display:block}
-.kt[data-open="1"] .ktmark{color:var(--muted)}
-.ktbody p{font-size:.92rem;color:var(--muted)}
-.ktbody svg{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:#f7fbfd;margin-top:6px}
-.gauge{position:relative;height:26px;border-radius:9px;background:linear-gradient(90deg,#e8f4ef 0%,#e8f4ef 40.08%,#fbeaec 40.08%,#fbeaec 100%);border:1px solid var(--line);margin:6px 0 4px}
-.gauge .thr{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--bad)}
-.gauge .mk{position:absolute;top:-6px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:11px solid var(--teal);transform:translateX(-7px)}
-.axis .thrl{left:40.08%;color:var(--bad);font-weight:700}
-.axis{position:relative;height:18px;margin-top:26px;font-size:.72rem;color:var(--muted)}
-.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
-.axis span:first-child{left:0!important;transform:none}
-.axis span:last-child{left:auto!important;right:0;transform:none}
-.q{border:1px solid var(--line);border-radius:13px;padding:14px;margin:12px 0;background:#fff}
-.q .qt{font-weight:700;margin:0 0 8px}
-.opt{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px 12px;margin:7px 0;font-weight:500}
-.opt:hover{border-color:var(--teal)}
-.opt.right{border-color:var(--good);background:#eaf7f0}
-.opt.wrong{border-color:var(--bad);background:#fbeaec}
-.fb{font-size:.9rem;margin-top:6px;color:var(--muted);display:none}
-.fb.show{display:block}
-.fb b{color:var(--ink)}
-footer{color:var(--muted);font-size:.82rem;text-align:center;padding:10px 16px 40px;max-width:1120px;margin:0 auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+a{color:var(--teal-dark)}
+.skip{position:absolute;left:-9999px;top:0;background:#fff;padding:10px 14px;border-radius:0 0 8px 0;z-index:99}
+.skip:focus{left:0}
+:focus-visible{outline:3px solid #0b6f7a;outline-offset:2px}
+header{background:linear-gradient(120deg,#123b59,#087f8c);color:#fff;padding:26px 0}
+header .wrap{padding-top:0;padding-bottom:0}
+h1{margin:0;font-size:1.85rem;line-height:1.2}
+header p{margin:8px 0 0;color:#e0f4f4;max-width:72ch}
+.wrap{max-width:1080px;margin:auto;padding:16px}
+.progress{position:sticky;top:0;z-index:5;background:#fffffff2;padding:10px 14px;border:1px solid var(--line);border-radius:12px;font-size:.92rem}
+.bar{height:8px;background:#e3ebef;border-radius:20px;margin-top:6px;overflow:hidden}
+.bar>span{display:block;height:100%;background:#0c9b91;width:0;transition:width .2s}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}
+.nav,.panel{background:#fff;border:1px solid var(--line);border-radius:14px}
+.nav{padding:10px;position:sticky;top:64px}
+.nav button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:9px 10px;border-radius:8px;margin:2px 0;color:var(--ink);font:inherit;font-weight:650;cursor:pointer}
+.nav button.active{background:#e4f4f2;color:var(--teal-dark)}
+.nav button:disabled{opacity:.45;cursor:not-allowed}
+.panel{padding:22px}
+.panel[hidden]{display:none}
+.eyebrow{color:var(--teal);font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+h2{margin:4px 0 12px;font-size:1.35rem}
+h3{margin:20px 0 7px;font-size:1.05rem}
+p{margin:9px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card,.lab,.metric{border:1px solid var(--line);border-radius:11px;padding:13px;background:#fbfdfe}
+.lab{padding:10px}
+.formula{background:#eff7fa;border-left:4px solid var(--teal);border-radius:8px;overflow-x:auto;margin:12px 0;padding:10px 12px}
+.formula b{display:block;font-size:.85rem;color:var(--teal-dark);letter-spacing:.02em}
+.formula math{font-size:1.18em}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.control{padding:11px;border:1px solid var(--line);border-radius:10px;background:#f7fafc}
+.control label{font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.control output{color:var(--teal);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--teal);margin-top:6px}
+select{width:100%;padding:8px;border:1px solid #bbcbd5;border-radius:7px;font:inherit;background:#fff;margin-top:6px}
+svg{width:100%;height:auto;display:block}
+svg text{font-family:inherit;fill:#3d5a6e}
+.s-lg{font-size:20px;font-weight:700}
+.s-md{font-size:17px}
+.s-sm{font-size:15px}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:10px}
+.metric{text-align:center;background:#edf6f7}
+.metric strong{display:block;font-size:1.15rem;color:var(--teal-dark);font-variant-numeric:tabular-nums}
+.metric small{color:#5c7184;display:block;line-height:1.3}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+button.primary,button.secondary{padding:10px 15px;border-radius:9px;font:inherit;font-weight:700;cursor:pointer;border:1px solid var(--teal)}
+button.primary{background:var(--teal);color:#fff}
+button.secondary{background:#fff;color:var(--teal-dark)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.callout{background:#fff7e7;border:1px solid #ecd6a8;border-radius:9px;padding:12px;margin:12px 0}
+.note,.muted{color:#5c7184;font-size:.9rem}
+.table{width:100%;border-collapse:collapse;margin:10px 0}
+.table td,.table th{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+.table th{background:#eff5f7}
+.question{border:1px solid var(--line);border-radius:11px;padding:13px;margin:12px 0}
+.option{display:block;border:1px solid #cbd7df;padding:9px;border-radius:8px;margin:7px 0;cursor:pointer;background:#fff}
+.option:hover{border-color:#8fb3bd}
+.option:has(input:checked){background:#eaf6f5;border-color:var(--teal)}
 .hidden{display:none!important}
-.flash{animation:fl .9s ease-out 2}
-@keyframes fl{0%{box-shadow:0 0 0 0 #bd3d4866}100%{box-shadow:0 0 0 14px #bd3d4800}}
-</style>
-</head>
+#results{scroll-margin-top:120px}
+#qCount{scroll-margin-top:120px}
+footer{text-align:center;color:#6b7d8c;padding:24px;font-size:.85rem}
+@media(max-width:860px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .nav{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  .nav button{font-size:.88rem;padding:8px}
+  .grid,.controls{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:520px){
+  .wrap{padding:10px}
+  .panel{padding:14px}
+  .lab{padding:8px}
+  header{padding:20px 0}
+  header .wrap{padding:0 14px}
+  h1{font-size:1.5rem}
+  .metrics{grid-template-columns:minmax(0,1fr)}
+  .formula math{font-size:1.02em}
+  .nav button{font-size:.82rem}
+}
+</style></head>
 <body>
-<header class="top">
-  <h1>Optical Fibers</h1>
-  <p>EE 462 · Optical Fiber Communications: from a ray that cannot escape to a pulse arriving at the far end</p>
-  <nav class="jump" aria-label="Page sections">
-    <a href="#idea" class="on">The idea</a>
-    <a href="#tir">Reflection</a>
-    <a href="#fiber">The fiber</a>
-    <a href="#na">Acceptance</a>
-    <a href="#modes">Modes</a>
-    <a href="#profile">Step vs graded</a>
-    <a href="#race">The race</a>
-    <a href="#check">Self-check</a>
-  </nav>
-</header>
-<main>
-
-<section class="card bigpicture" id="idea">
-  <div class="eyebrow">The idea</div>
-  <h2>Light held in by a change of index</h2>
-  <p>Nothing reflects inside a fiber. The core is slightly denser than the cladding, and a ray that meets the boundary at a shallow enough angle simply cannot leave: it is turned back by refraction itself. That single fact is the whole fiber.</p>
-  <p>Two consequences follow. Only rays inside a narrow cone get in at the front face, and every ray inside that cone travels a different distance to the far end. The distance difference arrives as a spread pulse, and the spread is what limits how fast you can send.</p>
-  <svg class="scene" viewBox="0 0 440 118" role="img" aria-label="A short fiber with a ray zig-zagging inside the core, a narrow input pulse at the left and a wider output pulse at the right.">
-    <rect x="0" y="0" width="440" height="118" fill="#f7fbfd"/>
-    <rect x="70" y="34" width="300" height="52" rx="6" fill="#e3f2f6" stroke="#a8c3d0"/>
-    <rect x="70" y="50" width="300" height="20" fill="#cfe9f0" stroke="#8fb4c4"/>
-    <text x="80" y="30" font-size="11" fill="#5d7385">cladding n₂</text>
-    <text x="80" y="105" font-size="11" fill="#5d7385">core n₁ &gt; n₂</text>
-    <polyline points="70,60 140,50 210,70 280,50 350,70 370,64" fill="none" stroke="#0e9aa7" stroke-width="2.6"/>
-    <line x1="8" y1="60" x2="70" y2="60" stroke="#c58b22" stroke-width="2.6"/>
-    <path d="M14 52 L14 68" stroke="#c58b22" stroke-width="4"/>
-    <text x="6" y="86" font-size="11" fill="#8a5c0d">in</text>
-    <path d="M396 46 L396 74" stroke="#bd3d48" stroke-width="5"/>
-    <path d="M400 52 L400 68" stroke="#bd3d48" stroke-width="3" opacity=".55"/>
-    <path d="M404 56 L404 64" stroke="#bd3d48" stroke-width="2" opacity=".35"/>
-    <text x="384" y="90" font-size="11" fill="#95282f">out</text>
-  </svg>
-  <p class="lead">One section per idea, in the order they build on each other. Every control is live: break the model and watch what the picture does.</p>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+  <div class="eyebrow" style="color:#a9e7e6">Interactive optics experience</div>
+  <h1>Optical Fiber – Virtual Laboratory</h1>
+  <p>Seven stages on one idea: light stays in a fiber because the core has a higher refractive index than the cladding. Move the controls, watch the ray, compare the three fiber designs, then take the 28-question check.</p>
+</div></header>
+<div class="wrap">
+<div class="progress"><b id="progressLabel">Stage 1 of 6 · Core concepts</b><span style="float:right" id="progressPct">0% completed</span><div class="bar"><span id="progressFill"></span></div></div>
+<div class="layout">
+<nav class="nav" id="nav" aria-label="Stages">
+  <button class="active" data-s="0" aria-current="step">1. Core concepts</button>
+  <button disabled data-s="1">2. Total internal reflection</button>
+  <button disabled data-s="2">3. Acceptance angle &amp; NA</button>
+  <button disabled data-s="3">4. Fiber structures</button>
+  <button disabled data-s="4">5. Propagation modes</button>
+  <button disabled data-s="5">6. Pulse dispersion</button>
+  <button disabled data-s="6">7. Final assessment</button>
+</nav>
+<main id="main">
+<section class="panel" id="s0">
+  <div class="eyebrow">Stage 1 · Understand</div>
+  <h2>How does an optical fiber guide light?</h2>
+  <p>An optical fiber is a thin strand of glass: a <b>core</b> of refractive index n₁, a <b>cladding</b> of slightly lower index n₂ around it, and a protective plastic coating outside. Light launched into the core stays there because of total internal reflection at the core–cladding boundary. A typical silica fiber has a core of 8–62.5 μm, a cladding of 125 μm and a coating of 250 μm.</p>
+  <div class="lab">
+    <svg viewBox="0 0 470 200" role="img" aria-label="A length of fiber cut open along its axis: cladding surrounding a core, with a ray zig-zagging inside the core.">
+      <rect x="15" y="30" width="440" height="140" rx="12" fill="#cbdde7" stroke="#6e899a" stroke-width="1.5"/>
+      <rect x="15" y="78" width="440" height="44" fill="#e9c879" stroke="#a77a24" stroke-width="1.5"/>
+      <path d="M120 100 L168 80 L218 120 L268 80 L318 120 L368 80 L418 120 L450 101" fill="none" stroke="#d84d32" stroke-width="3.5"/>
+      <text class="s-md" x="26" y="60">Cladding · n₂</text>
+      <text class="s-md" x="26" y="106" font-weight="700">Core · n₁</text>
+      <text class="s-sm" x="455" y="188" text-anchor="end">cut along the axis</text>
+    </svg>
+  </div>
+  <p class="note">This is a length of fiber cut open along its axis. A real fiber is a cylinder; the cut-away view is the picture the next stages use.</p>
+  <div class="grid">
+    <div class="card"><b>Core</b><p>Higher refractive index n₁. Carries the guided field; almost all of the optical power travels here.</p></div>
+    <div class="card"><b>Cladding</b><p>Lower refractive index n₂. It sets the boundary that turns the ray back, and it also keeps light away from the lossy coating.</p></div>
+  </div>
+  <h3>Key quantities</h3>
+  <table class="table">
+    <tr><th>Symbol</th><th>Meaning</th></tr>
+    <tr><td>n₁, n₂</td><td>Core and cladding refractive indices</td></tr>
+    <tr><td>θᵢ, θₜ</td><td>Incidence and refraction angles at the boundary, measured from the normal</td></tr>
+    <tr><td>θc</td><td>Critical angle at the core–cladding boundary</td></tr>
+    <tr><td>θa</td><td>Acceptance half-angle, measured outside the fiber from its axis</td></tr>
+    <tr><td>NA</td><td>Numerical aperture: the light-gathering ability of the fiber</td></tr>
+    <tr><td>V</td><td>Normalized frequency: decides single-mode or multimode</td></tr>
+  </table>
+  <div class="callout"><b>Do not confuse:</b> the critical angle is measured <i>inside</i> the core, from the boundary normal. The acceptance angle is measured <i>outside</i> the fiber, from the fiber axis.</div>
+  <div class="actions"><button class="primary" onclick="complete(0)">Complete concepts &amp; continue →</button></div>
 </section>
 
-<section class="card" id="tir">
-  <div class="eyebrow">Step 1</div>
-  <h2>Bending light at the core edge</h2>
-  <p class="lead">A ray in the core meets the cladding. Below the critical angle most of it refracts out; at and beyond it, all of it comes back.</p>
-  <div class="scene-wrap">
-    <div>
-      <svg class="scene" id="tirSvg" viewBox="0 0 440 300" role="img" aria-label="A ray meeting the horizontal core-cladding boundary, with the refracted ray, the reflected ray, the normal and the critical angle marked.">
-        <rect x="0" y="0" width="440" height="150" fill="#eef7fb"/>
-        <rect x="0" y="150" width="440" height="150" fill="#dfeef5"/>
-        <line x1="0" y1="150" x2="440" y2="150" stroke="#8fb4c4" stroke-width="2"/>
-        <text x="10" y="22" font-size="13" font-weight="700" fill="#0e7f8c" id="tirCoreLab">core n₁ = 1.480</text>
-        <text x="10" y="176" font-size="13" font-weight="700" fill="#6b8598" id="tirCladLab">cladding n₂ = 1.460</text>
-        <line x1="200" y1="14" x2="200" y2="286" stroke="#a8c3d0" stroke-width="1.4" stroke-dasharray="5 5"/>
-        <text x="205" y="26" font-size="11" fill="#6b8598">normal</text>
-        <line id="tirCrit" x1="200" y1="150" x2="200" y2="150" stroke="#bd3d48" stroke-width="1.6" stroke-dasharray="4 4"/>
-        <path id="tirWedge" d="" fill="#0e9aa7" opacity=".08"/>
-        <path id="tirArcC" d="" fill="none" stroke="#bd3d48" stroke-width="1.2" opacity=".55"/>
-        <line id="tirInc" x1="0" y1="0" x2="200" y2="150" stroke="#0e9aa7" stroke-width="3"/>
-        <line id="tirRef" x1="200" y1="150" x2="200" y2="150" stroke="#0e9aa7" stroke-width="3"/>
-        <line id="tirRefr" x1="200" y1="150" x2="200" y2="150" stroke="#c58b22" stroke-width="3"/>
-        <path id="tirArc1" d="" fill="none" stroke="#0e9aa7" stroke-width="1.6"/>
-        <path id="tirArc2" d="" fill="none" stroke="#c58b22" stroke-width="1.6"/>
-        <circle id="tirDot" cx="200" cy="150" r="4" fill="#17324d"/>
-        <text id="tirLab1" x="0" y="0" font-size="13" font-weight="700" fill="#0b6f7a"></text>
-        <text id="tirLab2" x="0" y="0" font-size="13" font-weight="700" fill="#8a5c0d"></text>
-        <text id="tirLabC" x="0" y="0" font-size="12" font-weight="700" fill="#bd3d48">θc</text>
-        <text id="tirNoOut" x="250" y="250" font-size="12" font-weight="700" fill="#bd3d48" opacity="0">nothing gets out</text>
-      </svg>
-    </div>
-    <div>
-      <div class="ctl">
-        <label for="n1">Core index n₁ <b><span id="n1o">1.480</span></b></label>
-        <input id="n1" type="range" min="1.40" max="1.62" step="0.001" value="1.48">
-      </div>
-      <div class="ctl">
-        <label for="n2">Cladding index n₂ <b><span id="n2o">1.460</span></b></label>
-        <input id="n2" type="range" min="1.37" max="1.47" step="0.001" value="1.46">
-        <small class="band" id="n2band">tied to the core: 0.010 to 0.030 below it</small>
-      </div>
-      <div class="ctl">
-        <label for="th1">Angle of incidence θ₁ <b><span id="th1o">20</span>°</b></label>
-        <input id="th1" type="range" min="0" max="89" step="0.5" value="20">
-      </div>
-      <div id="tirStatus" class="status up"><span class="dot"></span><span id="tirStatusText">Partly reflected, partly out</span></div>
-      <p class="reason" id="tirNote"></p>
-      <div class="stats">
-        <div class="stat"><small>Critical angle θc</small><b id="sThc">80.6°</b></div>
-        <div class="stat"><small>Refracted angle θ₂</small><b id="sTh2">30.0°</b></div>
-        <div class="stat"><small>Light reflected</small><b id="sR">4.0%</b></div>
-      </div>
-    </div>
+<section class="panel" id="s1" hidden>
+  <div class="eyebrow">Stage 2 · Experiment 1</div>
+  <h2>Total internal reflection at the core edge</h2>
+  <p>The ray travels inside the core and meets the core–cladding boundary. Snell's law still applies, but now the light goes from the higher index n₁ to the lower index n₂, so the refracted ray bends <i>away</i> from the normal. At the critical angle it leaves along the boundary, with θₜ = 90°. Above the critical angle there is no refracted ray at all: the light is totally internally reflected and stays in the core.</p>
+  <div class="formula"><b>Snell's law at the boundary</b><math display="block"><mrow><msub><mi>n</mi><mn>1</mn></msub><mi>sin</mi><msub><mi>θ</mi><mi>i</mi></msub><mo>=</mo><msub><mi>n</mi><mn>2</mn></msub><mi>sin</mi><msub><mi>θ</mi><mi>t</mi></msub></mrow></math></div>
+  <div class="formula"><b>Critical angle (only when n₁ &gt; n₂)</b><math display="block"><mrow><msub><mi>θ</mi><mi>c</mi></msub><mo>=</mo><msup><mi>sin</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mrow><mo>(</mo><mfrac><msub><mi>n</mi><mn>2</mn></msub><msub><mi>n</mi><mn>1</mn></msub></mfrac><mo>)</mo></mrow></mrow></math></div>
+  <div class="controls">
+    <div class="control"><label for="n1">Core index n₁ <output id="n1v" for="n1">1.50</output></label><input id="n1" type="range" min="1.40" max="1.80" step=".01" value="1.50"></div>
+    <div class="control"><label for="n2">Cladding index n₂ <output id="n2v" for="n2">1.45</output></label><input id="n2" type="range" min="1.30" max="1.49" step=".01" value="1.45"></div>
+    <div class="control"><label for="angle">Incidence angle θᵢ <output id="av" for="angle">50°</output></label><input id="angle" type="range" min="0" max="89" value="50"></div>
   </div>
-
-  <div class="kt" data-open="0">
-    <button class="ktbtn" type="button" data-kt><span>Critical angle</span><span class="ktmark">Figure inside</span></button>
-    <div class="ktbody">
-      <p>The angle where the refracted ray would have to leave at exactly 90°, flat along the boundary. Past it there is no direction left for it to go, so the boundary returns everything. It depends only on the two indices.</p>
-      <svg viewBox="0 0 440 150" role="img" aria-label="Three rays at increasing angles: one refracts out, one grazes the boundary at the critical angle, one is totally reflected.">
-        <rect x="0" y="0" width="440" height="75" fill="#eef7fb"/><rect x="0" y="75" width="440" height="75" fill="#dfeef5"/>
-        <line x1="0" y1="75" x2="440" y2="75" stroke="#8fb4c4" stroke-width="2"/>
-        <g stroke-width="2.4" fill="none">
-          <line x1="60" y1="10" x2="110" y2="75" stroke="#0e9aa7"/><line x1="110" y1="75" x2="150" y2="130" stroke="#c58b22"/>
-          <line x1="175" y1="8" x2="225" y2="75" stroke="#0e9aa7"/><line x1="225" y1="75" x2="345" y2="78" stroke="#c58b22"/>
-          <line x1="295" y1="4" x2="345" y2="75" stroke="#0e9aa7"/><line x1="345" y1="75" x2="400" y2="12" stroke="#0e9aa7"/>
-        </g>
-        <text x="46" y="140" font-size="11" fill="#6b8598">θ₁ &lt; θc</text>
-        <text x="176" y="140" font-size="11" fill="#6b8598">θ₁ = θc</text>
-        <text x="300" y="140" font-size="11" fill="#6b8598">θ₁ &gt; θc</text>
-      </svg>
-    </div>
+  <p class="note">The n₂ slider stops at n₁ − 0.01: if the cladding index reached the core index there would be no boundary and no total internal reflection. The control is limited openly rather than snapping back under your finger. For a real silica fiber (n₁ ≈ 1.48, n₂ ≈ 1.46) the critical angle is about 81°; the contrast here is exaggerated so that both regimes fit on one slider.</p>
+  <div class="lab"><svg id="tirSvg" viewBox="0 0 470 260" role="img" aria-label="Ray inside the fiber core meeting the core-cladding boundary"></svg></div>
+  <p class="note">Red: the ray inside the core. Dashed green: the refracted ray in the cladding. Dashed grey: the normal to the boundary, from which both angles are measured.</p>
+  <div class="metrics" aria-live="polite">
+    <div class="metric"><strong id="crit">—</strong><small>Critical angle</small></div>
+    <div class="metric"><strong id="tirState">—</strong><small>Boundary condition</small></div>
+    <div class="metric"><strong id="refract">—</strong><small>Refracted angle</small></div>
   </div>
-
-  <div class="eqlist">
-    <div class="eqrow"><div class="name">Snell's law at the boundary</div>
-      <div class="mth"><i>n</i><sub>1</sub> sin <i>θ</i><sub>1</sub> = <i>n</i><sub>2</sub> sin <i>θ</i><sub>2</sub></div>
-      <small>With n₂ &lt; n₁ the ray bends away from the normal, so θ₂ &gt; θ₁. Raise θ₁ and θ₂ runs ahead of it.</small></div>
-    <div class="eqrow"><div class="name">Critical angle</div>
-      <div class="mth"><i>θ</i><sub>c</sub> = arcsin<span class="frac"><span><i>n</i><sub>2</sub></span><span><i>n</i><sub>1</sub></span></span></div>
-      <small>Set θ₂ = 90° in Snell and solve. It is defined only while n₂ &lt; n₁: if the cladding is denser, every angle refracts out and nothing is guided.</small></div>
-    <div class="eqrow"><div class="name">How much is reflected before that</div>
-      <div class="mth"><i>R</i> = ½(<i>r</i><sub>s</sub><sup>2</sup> + <i>r</i><sub>p</sub><sup>2</sup>), &nbsp; <i>r</i><sub>s</sub> = <span class="frac"><span><i>n</i><sub>1</sub> cos <i>θ</i><sub>1</sub> − <i>n</i><sub>2</sub> cos <i>θ</i><sub>2</sub></span><span><i>n</i><sub>1</sub> cos <i>θ</i><sub>1</sub> + <i>n</i><sub>2</sub> cos <i>θ</i><sub>2</sub></span></span></div>
-      <small>Fresnel reflectance for unpolarised light, averaged over the two polarisations. It creeps up as θ₁ approaches θc, then jumps to 1. The reflected ray in the picture carries exactly this fraction.</small></div>
-  </div>
-  <div class="note" style="margin-top:14px"><b>Assumption.</b> A perfectly flat boundary between two uniform media. Real core-cladding boundaries have roughness and a thin transition, so a little light still leaks past the critical angle, which is why a bent fiber loses light even when the geometry says it should not.</div>
+  <p id="tirText" class="callout" aria-live="polite"></p>
+  <p class="note">Below the critical angle the boundary is not perfectly transparent either: a few percent of the light is reflected back into the core (a Fresnel reflection), which is why the refracted ray is never quite the whole story. Above it, total internal reflection is not quite perfect: a small evanescent field still reaches a fraction of a wavelength into the cladding. It carries no net power away, which is why the ray picture works, but it is what lets light leak between two fibers held very close together.</p>
+  <div class="actions"><button class="primary" onclick="complete(1)">Complete TIR experiment →</button></div>
 </section>
 
-<section class="card" id="fiber">
-  <div class="eyebrow">Step 2</div>
-  <h2>The fiber itself</h2>
-  <p class="lead">Step 1 was one flat boundary. A fiber is that same boundary wrapped around a core, so the ray meets it again and again and never gets out.</p>
-  <div class="scene-wrap">
-    <div>
-      <svg class="scene" id="fibSvg" viewBox="0 0 440 300" role="img" aria-label="A length of fiber: a core running between cladding above and below, with a ray entering at the face and bouncing along inside the core by total internal reflection.">
-        <rect x="0" y="0" width="440" height="300" fill="#f7fbfd"/>
-        <rect x="30" y="70" width="400" height="160" fill="#dfeef5" stroke="#a8c3d0"/>
-        <rect id="fibCore" x="30" y="132" width="400" height="36" fill="#cfe9f0" stroke="#8fb4c4"/>
-        <text x="332" y="90" font-size="12" font-weight="700" fill="#6b8598">cladding n₂</text>
-        <text x="332" y="216" font-size="12" font-weight="700" fill="#0e7f8c">core n₁</text>
-        <line x1="30" y1="70" x2="30" y2="230" stroke="#17324d" stroke-width="3"/>
-        <text x="32" y="248" font-size="11" fill="#6b8598">fiber face</text>
-        <line id="fibNormal" x1="0" y1="0" x2="0" y2="0" stroke="#a8c3d0" stroke-width="1.3" stroke-dasharray="4 4"/>
-        <line id="fibCrit" x1="0" y1="0" x2="0" y2="0" stroke="#bd3d48" stroke-width="1.4" stroke-dasharray="4 4"/>
-        <path id="fibArcW" d="" fill="none" stroke="#0e9aa7" stroke-width="1.6"/>
-        <path id="fibArcC" d="" fill="none" stroke="#bd3d48" stroke-width="1.2" opacity=".7"/>
-        <polyline id="fibRay" points="30,150 30,150" fill="none" stroke="#0e9aa7" stroke-width="3"/>
-        <text id="fibLabW" font-size="12" font-weight="700" fill="#0b6f7a"></text>
-        <text id="fibLabC" font-size="11" font-weight="700" fill="#bd3d48"></text>
-        <text id="fibTag" x="420" y="288" font-size="11" font-weight="700" fill="#16845b" text-anchor="end"></text>
-      </svg>
-    </div>
-    <div>
-      <div class="ctl">
-        <label for="fangle">Launch angle in air θ <b><span id="fangleo">12</span>°</b></label>
-        <input id="fangle" type="range" min="0" max="30" step="0.5" value="12">
-      </div>
-      <div id="fibStatus" class="status up"><span class="dot"></span><span id="fibStatusText">Guided</span></div>
-      <p class="reason" id="fibNote"></p>
-      <div class="stats">
-        <div class="stat"><small>Angle at the wall</small><b id="sWall">80.4°</b></div>
-        <div class="stat"><small>Critical angle</small><b id="sThc3">80.6°</b></div>
-        <div class="stat"><small>Bounces per metre</small><b id="sBounce">—</b></div>
-      </div>
-      <p class="reason">The indices come from the sliders in Step 1, so the critical angle you set there is the one this ray has to beat.</p>
-    </div>
+<section class="panel" id="s2" hidden>
+  <div class="eyebrow">Stage 3 · Experiment 2</div>
+  <h2>Acceptance angle and numerical aperture</h2>
+  <p>Light has to get in through the flat end face of the fiber before it can be guided. Only rays inside a cone at the input face end up above the critical angle inside the core; the half-angle of that cone is the acceptance angle θa, and its sine in the surrounding medium is the numerical aperture.</p>
+  <div class="formula"><b>Numerical aperture (air or any medium n₀)</b><math display="block"><mrow><mi mathvariant="normal">NA</mi><mo>=</mo><msub><mi>n</mi><mn>0</mn></msub><mi>sin</mi><msub><mi>θ</mi><mi>a</mi></msub><mo>=</mo><msqrt><mrow><msubsup><mi>n</mi><mn>1</mn><mn>2</mn></msubsup><mo>−</mo><msubsup><mi>n</mi><mn>2</mn><mn>2</mn></msubsup></mrow></msqrt></mrow></math></div>
+  <div class="formula"><b>The same statement in terms of the critical angle</b><math display="block"><mrow><msub><mi>n</mi><mn>0</mn></msub><mi>sin</mi><msub><mi>θ</mi><mi>a</mi></msub><mo>=</mo><msub><mi>n</mi><mn>1</mn></msub><mi>cos</mi><msub><mi>θ</mi><mi>c</mi></msub></mrow></math></div>
+  <p class="note">The square-root form assumes a step-index fiber and meridional rays (rays that pass through the fiber axis). Skew rays, which miss the axis, are accepted over a wider range of angles. In air n₀ ≈ 1.</p>
+  <div class="controls">
+    <div class="control"><label for="a1">Core index n₁ <output id="a1v" for="a1">1.48</output></label><input id="a1" type="range" min="1.40" max="1.80" step=".01" value="1.48"></div>
+    <div class="control"><label for="a2">Cladding index n₂ <output id="a2v" for="a2">1.46</output></label><input id="a2" type="range" min="1.30" max="1.47" step=".01" value="1.46"></div>
+    <div class="control"><label for="a0">Input medium n₀ <output id="a0v" for="a0">1.00</output></label><input id="a0" type="range" min="1" max="1.33" step=".01" value="1"></div>
+    <div class="control"><label for="ia">Input angle θ₀ (from the axis) <output id="iaV" for="ia">8°</output></label><input id="ia" type="range" min="0" max="45" value="8"></div>
   </div>
-
-  <div class="kt" data-open="0">
-    <button class="ktbtn" type="button" data-kt><span>Why the ray stays inside</span><span class="ktmark">Figure inside</span></button>
-    <div class="ktbody">
-      <p>Every time the ray reaches the wall it is doing exactly what Step 1 showed, at an angle past the critical angle. Nothing reflects it in the ordinary sense: there is simply no refracted direction left, so the boundary has to return it.</p>
-      <svg viewBox="0 0 440 150" role="img" aria-label="Two bounces inside a core, with the normal drawn at each bounce and the angle to the normal always larger than the critical angle.">
-        <rect x="0" y="0" width="440" height="150" fill="#f7fbfd"/>
-        <rect x="20" y="30" width="400" height="90" fill="#dfeef5" stroke="#a8c3d0"/>
-        <rect x="20" y="60" width="400" height="30" fill="#cfe9f0" stroke="#8fb4c4"/>
-        <polyline points="20,75 110,60 200,90 290,60 380,90" fill="none" stroke="#0e9aa7" stroke-width="2.6"/>
-        <g stroke="#a8c3d0" stroke-width="1.2" stroke-dasharray="3 3">
-          <line x1="110" y1="38" x2="110" y2="82"/><line x1="200" y1="68" x2="200" y2="112"/>
-        </g>
-        <text x="114" y="36" font-size="10" fill="#6b8598">normal</text>
-        <text x="150" y="140" font-size="11" fill="#6b8598">the angle to the normal stays above θc at every hit</text>
-      </svg>
-    </div>
+  <p class="note">n₂ is limited to n₁ − 0.01 here too, for the same reason as in stage 2. Raise n₀ to 1.33 to see the fiber in water: the acceptance cone shrinks because the outside medium already bends the light.</p>
+  <div class="lab"><svg id="accSvg" viewBox="0 0 470 240" role="img" aria-label="Acceptance cone at the fiber end face with a guided ray inside the core"></svg></div>
+  <p class="note">Dashed teal: the acceptance cone, measured from the dashed fibre axis. Red: the input ray. Inside the core, the path the ray follows when it is accepted, or the dashed path it takes when it leaks out through the cladding.</p>
+  <div class="metrics" aria-live="polite">
+    <div class="metric"><strong id="na">—</strong><small>Numerical aperture</small></div>
+    <div class="metric"><strong id="thetaA">—</strong><small>Acceptance half-angle</small></div>
+    <div class="metric"><strong id="acceptState">—</strong><small>Input ray</small></div>
   </div>
-
-  <div class="eqlist">
-    <div class="eqrow"><div class="name">The angle that matters is at the wall, not at the face</div>
-      <div class="mth"><i>θ</i><sub>wall</sub> = 90° − <i>θ</i><sub>core</sub>, &nbsp; guided while <i>θ</i><sub>wall</sub> ≥ <i>θ</i><sub>c</sub></div>
-      <small>A ray that runs nearly along the axis meets the wall almost head-on: a large wall angle, safe. A ray that enters steeply runs across the core and meets the wall at a small angle, which is the case that leaks.</small></div>
-    <div class="eqrow"><div class="name">How often it hits the wall</div>
-      <div class="mth"><i>N</i> = <span class="frac"><span>1</span><span>2<i>a</i> tan <i>θ</i><sub>core</sub></span></span></div>
-      <small>a is the core radius. For the 25 µm radius of a 50 µm core the count runs into the hundreds of thousands per metre, which is why the drawing can only show a few of them.</small></div>
+  <p id="accText" class="callout" aria-live="polite"></p>
+  <h3>Quick concept check</h3>
+  <p>If n₁ stays fixed and n₂ decreases, what happens to NA?</p>
+  <label class="option"><input type="radio" name="nacheck" value="0"> It decreases</label>
+  <label class="option"><input type="radio" name="nacheck" value="1"> It increases</label>
+  <label class="option"><input type="radio" name="nacheck" value="2"> It becomes zero</label>
+  <button class="secondary" onclick="checkNA()">Check</button> <span id="naFeedback" class="note" aria-live="polite"></span>
+  <div class="actions"><button class="primary" onclick="complete(2)">Complete acceptance experiment →</button></div>
+</section>
+<section class="panel" id="s3" hidden>
+  <div class="eyebrow">Stage 4 · Interactive design laboratory</div>
+  <h2>Fiber structures: see the difference</h2>
+  <p>Change the design and watch <b>two views update together</b>: the fiber cross-section, where the light travels, and the refractive-index profile n(r), which shows how the index changes from the axis to the cladding.</p>
+  <div class="controls">
+    <div class="control"><label for="profile">Refractive-index profile</label><select id="profile"><option value="step">Step-index</option><option value="graded">Graded-index (parabolic)</option></select></div>
+    <div class="control"><label for="radius">Core radius a <output id="radiusV" for="radius">25 μm</output></label><input id="radius" type="range" min="5" max="50" value="25"></div>
+    <div class="control"><label for="coreIndex">Core index n₁ <output id="coreIndexV" for="coreIndex">1.480</output></label><input id="coreIndex" type="range" min="1.46" max="1.52" step=".005" value="1.48"></div>
+    <div class="control"><label for="cladIndex">Cladding index n₂ <output id="cladIndexV" for="cladIndex">1.460</output></label><input id="cladIndex" type="range" min="1.40" max="1.475" step=".005" value="1.46"></div>
   </div>
-  <div class="note" style="margin-top:14px"><b>Assumption.</b> A straight fiber with a perfect boundary, and a meridional ray that stays in one plane through the axis. Bend the fiber and the angle at the outer wall changes, which is how macrobending loss starts; that is a separate effect and is not drawn here.</div>
+  <p class="note">n₂ is limited to n₁ − 0.005 for the same reason as before: a cladding index at or above the core index removes the boundary. The radius slider changes the physical core size; the shape of the profile is set by the profile choice and the two indices.</p>
+  <div class="grid" style="margin-top:14px">
+    <div class="lab"><b>1. Fiber cross-section and light path</b><svg id="fiberCrossSvg" viewBox="0 0 470 240" role="img" aria-label="Fiber cross-section with a guided ray inside the core"></svg><p class="note" id="rayCaption">Illustrative guided ray path.</p></div>
+    <div class="lab"><b>2. Refractive-index profile n(r)</b><svg id="profileSvg" viewBox="0 0 470 240" role="img" aria-label="Refractive index as a function of radial position"></svg><p class="note">r = 0 is the fiber axis; ±a marks the core boundary.</p></div>
+  </div>
+  <div class="metrics" aria-live="polite">
+    <div class="metric"><strong id="deltaN">0.020</strong><small>Index difference n₁ − n₂</small></div>
+    <div class="metric"><strong id="profileType">Abrupt step</strong><small>Core profile</small></div>
+    <div class="metric"><strong id="radiusRead">25 μm</strong><small>Core radius a</small></div>
+  </div>
+  <div class="callout" id="profileExplanation"><b>What to notice:</b> in a step-index fiber the core index is nearly constant and drops abruptly at the core–cladding boundary.</div>
+  <div class="grid">
+    <div class="card"><h3>Step-index</h3><p>The core has an approximately constant refractive index and drops abruptly to the cladding value at r = a. Rays are straight segments between reflections, so different ray paths have clearly different lengths.</p></div>
+    <div class="card"><h3>Graded-index</h3><p>The index is highest on the axis and decreases smoothly toward the cladding, so the ray curves continuously instead of reflecting sharply. Off-axis rays travel in a lower index and therefore faster, which is how graded-index fiber reduces modal dispersion.</p></div>
+  </div>
+  <div class="callout"><b>Explore:</b> switch profiles without changing the indices, then change the radius. The physical core size changes while the profile shape stays with the selected design.</div>
+  <p class="note">This laboratory covers step- and graded-index silica fiber, the two designs in the course. Plastic optical fiber and photonic-crystal fiber use the same ray and mode ideas but different index profiles.</p>
+  <div class="actions"><button class="secondary" onclick="resetProfileLab()">Reset experiment</button><button class="primary" onclick="complete(3)">Complete structure experiment →</button></div>
 </section>
 
-<section class="card" id="na">
-  <div class="eyebrow">Step 3</div>
-  <h2>Getting in: the acceptance cone</h2>
-  <p class="lead">The front face is a second refraction. Only a ray steep enough in the core to clear the critical angle at the wall will be guided, and that sets a maximum launch angle in air.</p>
-  <div class="scene-wrap">
-    <div>
-      <svg class="scene" id="naSvg" viewBox="0 0 440 300" role="img" aria-label="A ray launched at the fiber face from the left, inside a cone of acceptance, bending as it enters the core and then either zig-zagging inside the core or escaping into the cladding.">
-        <rect x="0" y="0" width="440" height="300" fill="#f7fbfd"/>
-        <polygon id="naCone" points="150,150 150,150 150,150" fill="#0e9aa7" opacity=".13"/>
-        <line id="naConeUp" x1="150" y1="150" x2="150" y2="150" stroke="#0e9aa7" stroke-width="1.4" stroke-dasharray="5 4"/>
-        <line id="naConeDn" x1="150" y1="150" x2="150" y2="150" stroke="#0e9aa7" stroke-width="1.4" stroke-dasharray="5 4"/>
-        <rect x="150" y="40" width="285" height="220" fill="#dfeef5" stroke="#a8c3d0"/>
-        <rect id="naCore" x="150" y="118" width="285" height="64" fill="#cfe9f0" stroke="#8fb4c4"/>
-        <text x="300" y="62" font-size="12" font-weight="700" fill="#6b8598">cladding</text>
-        <text x="300" y="200" font-size="12" font-weight="700" fill="#0e7f8c">core n₁</text>
-        <line x1="18" y1="150" x2="150" y2="150" stroke="#c3d4de" stroke-width="1.2" stroke-dasharray="6 5"/>
-        <line x1="150" y1="150" x2="435" y2="150" stroke="#a8c3d0" stroke-width="1.2" stroke-dasharray="6 5"/>
-        <line x1="150" y1="40" x2="150" y2="260" stroke="#17324d" stroke-width="3"/>
-        <text x="152" y="278" font-size="11" fill="#6b8598">fiber face</text>
-        <path id="naArcA" d="" fill="none" stroke="#0e9aa7" stroke-width="1.6"/>
-        <text id="naLabA" x="0" y="0" font-size="12" font-weight="700" fill="#0b6f7a">θa</text>
-        <polyline id="naRay" points="150,150 150,150" fill="none" stroke="#0e9aa7" stroke-width="3"/>
-        <circle id="naDot" cx="150" cy="150" r="4" fill="#17324d"/>
-        <text id="naVerdict" x="240" y="288" font-size="12" font-weight="700" fill="#16845b">guided</text>
-      </svg>
-    </div>
-    <div>
-      <div class="ctl">
-        <label for="n1b">Core index n₁ <b><span id="n1bo">1.480</span></b></label>
-        <input id="n1b" type="range" min="1.40" max="1.62" step="0.001" value="1.48">
-      </div>
-      <div class="ctl">
-        <label for="n2b">Cladding index n₂ <b><span id="n2bo">1.460</span></b></label>
-        <input id="n2b" type="range" min="1.37" max="1.47" step="0.001" value="1.46">
-        <small class="band" id="n2bband">tied to the core: 0.010 to 0.030 below it</small>
-      </div>
-      <div class="ctl">
-        <label for="launch">Launch angle in air θ <b><span id="launcho">10</span>°</b></label>
-        <input id="launch" type="range" min="0" max="40" step="0.5" value="10">
-      </div>
-      <div id="naStatus" class="status up"><span class="dot"></span><span id="naStatusText">Inside the cone, the ray is guided</span></div>
-      <p class="reason" id="naNote"></p>
-      <div class="stats">
-        <div class="stat"><small>Numerical aperture</small><b id="sNA">0.243</b></div>
-        <div class="stat"><small>Max launch angle</small><b id="sTha">14.0°</b></div>
-        <div class="stat"><small>Angle in the core</small><b id="sThc2">6.7°</b></div>
-      </div>
-    </div>
+<section class="panel" id="s4" hidden>
+  <div class="eyebrow">Stage 5 · Experiment 3</div>
+  <h2>When does a fiber become single-mode?</h2>
+  <p>Ray pictures explain guidance but not how many paths the light can take. For a weakly guiding circular <b>step-index fiber</b>, the normalized frequency V decides whether higher-order guided modes can propagate. Keep the wavelength fixed and shrink the core: when V falls below 2.405, only the fundamental LP₀₁ mode remains guided.</p>
+  <div class="formula"><b>Normalized frequency</b><math display="block"><mrow><mi>V</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mi>a</mi></mrow><mi>λ</mi></mfrac><mi mathvariant="normal">NA</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mi>a</mi></mrow><mi>λ</mi></mfrac><msqrt><mrow><msubsup><mi>n</mi><mn>1</mn><mn>2</mn></msubsup><mo>−</mo><msubsup><mi>n</mi><mn>2</mn><mn>2</mn></msubsup></mrow></msqrt></mrow></math></div>
+  <p>For a conventional step-index fiber the first higher-order mode, LP₁₁, reaches cutoff at <b>V = 2.405</b>, so single-mode operation needs <b>V &lt; 2.405</b>. The same relation gives the cutoff radius a<sub>c</sub> = 2.405 λ / (2π NA) shown below.</p>
+  <div class="controls">
+    <div class="control"><label for="mr">Core radius a <output id="mrV" for="mr">4.0 μm</output></label><input id="mr" type="range" min="1" max="20" step="0.1" value="4"></div>
+    <div class="control"><label for="wl">Wavelength λ <output id="wlV" for="wl">1.30 μm</output></label><input id="wl" type="range" min="0.45" max="1.65" step="0.01" value="1.30"></div>
+    <div class="control"><label for="mna">Numerical aperture NA <output id="mnaV" for="mna">0.12</output></label><input id="mna" type="range" min="0.05" max="0.35" step="0.01" value="0.12"></div>
   </div>
-
-  <div class="kt" data-open="0">
-    <button class="ktbtn" type="button" data-kt><span>Numerical aperture</span><span class="ktmark">Figure inside</span></button>
-    <div class="ktbody">
-      <p>NA is the sine of the widest angle that still gets guided. It is the fiber's light-gathering power, and it is fixed by the two indices alone, not by the core size.</p>
-      <svg viewBox="0 0 440 150" role="img" aria-label="A cone of half angle theta-a at the fiber face, with the ray at the edge of the cone meeting the wall at exactly the critical angle.">
-        <rect x="0" y="0" width="440" height="150" fill="#f7fbfd"/>
-        <polygon points="120,75 20,20 20,130" fill="#0e9aa7" opacity=".12"/>
-        <rect x="120" y="30" width="300" height="90" fill="#dfeef5" stroke="#a8c3d0"/>
-        <rect x="120" y="60" width="300" height="30" fill="#cfe9f0" stroke="#8fb4c4"/>
-        <line x1="120" y1="75" x2="430" y2="75" stroke="#a8c3d0" stroke-width="1.2" stroke-dasharray="6 5"/>
-        <line x1="120" y1="75" x2="20" y2="20" stroke="#0e9aa7" stroke-width="2.4"/>
-        <line x1="120" y1="75" x2="230" y2="60" stroke="#0e9aa7" stroke-width="2.4"/>
-        <line x1="230" y1="60" x2="330" y2="90" stroke="#0e9aa7" stroke-width="2.4"/>
-        <line x1="330" y1="90" x2="430" y2="60" stroke="#0e9aa7" stroke-width="2.4"/>
-        <path d="M120 45 A30 30 0 0 0 106 52" fill="none" stroke="#0e9aa7" stroke-width="1.4"/>
-        <text x="86" y="44" font-size="12" font-weight="700" fill="#0b6f7a">θa</text>
-        <text x="150" y="140" font-size="11" fill="#6b8598">the edge ray bounces at exactly θc</text>
-      </svg>
-    </div>
+  <div class="metrics" aria-live="polite">
+    <div class="metric"><strong id="vnum">—</strong><small>Calculated V</small></div>
+    <div class="metric"><strong id="regime">—</strong><small>Propagation regime</small></div>
+    <div class="metric"><strong id="acritical">—</strong><small>Cutoff radius a<sub>c</sub></small></div>
   </div>
-
-  <div class="eqlist">
-    <div class="eqrow"><div class="name">Numerical aperture</div>
-      <div class="mth">NA = <span class="sqrt"><i>n</i><sub>1</sub><sup>2</sup> − <i>n</i><sub>2</sub><sup>2</sup></span></div>
-      <small>A big index step means a big NA. A strongly guiding fiber takes light from a wide cone; a weakly guiding one needs the source aimed at it.</small></div>
-    <div class="eqrow"><div class="name">Maximum acceptance angle</div>
-      <div class="mth">sin <i>θ</i><sub>a</sub> = <span class="frac"><span>NA</span><span><i>n</i><sub>0</sub></span></span></div>
-      <small>n₀ is the medium outside, 1.000 for air. In air θa is simply arcsin(NA). This is the half-angle of the cone: the full cone is 2θa wide.</small></div>
-    <div class="eqrow"><div class="name">The same condition seen inside the core</div>
-      <div class="mth">sin <i>θ</i><sub>core</sub> = <span class="frac"><span>sin <i>θ</i></span><span><i>n</i><sub>1</sub></span></span>, &nbsp; guided while <i>θ</i><sub>core</sub> ≤ 90° − <i>θ</i><sub>c</sub></div>
-      <small>Snell at the front face, then the wall test from Step 1: the ray is kept only if it meets the boundary at θ<sub>c</sub> or steeper from the normal, which means θ<sub>core</sub> ≤ 90° − θ<sub>c</sub>. Put the two together and the launch condition collapses to sin θ ≤ NA.</small></div>
+  <div class="lab" style="margin-top:12px"><svg id="modeSvg" viewBox="0 0 470 230" role="img" aria-label="Schematic of guided transverse modes"></svg></div>
+  <p id="modeText" class="callout" aria-live="polite"></p>
+  <div class="grid">
+    <div class="card"><h3>Single-mode</h3><p>V &lt; 2.405. Only LP₀₁ is guided. The ideal fiber has no intermodal dispersion, which is why single-mode fiber carries long-haul traffic.</p></div>
+    <div class="card"><h3>Multimode</h3><p>V &gt; 2.405. LP₁₁ and higher-order modes are guided too. For a highly multimode step-index fiber the approximate mode count is M ≈ V²/2, including both polarizations; that approximation fails near cutoff.</p></div>
   </div>
-  <div class="note" style="margin-top:14px"><b>Assumption.</b> A flat front face and a ray that stays in one plane through the axis (a meridional ray). Skew rays, which spiral without crossing the axis, have their own acceptance condition and are not drawn here.</div>
+  <p class="note"><b>Where real fibers work:</b> silica is used near 850 nm (short multimode links, a few dB/km), 1300 nm (about 0.35 dB/km, the zero-material-dispersion wavelength) and 1550 nm (about 0.2 dB/km, the long-haul window). The wavelength slider covers all three. Loss and dispersion, not just guidance, decide how far a link reaches, and chromatic (material) dispersion matters even in single-mode fiber.</p>
+  <p class="note"><b>Limits of the model:</b> the mode drawings are conceptual transverse field patterns, not ray paths and not exact solutions of the wave equation. The V criterion above is for a step-index fiber; graded-index fiber has a different cutoff, and the weakly guiding approximation is assumed throughout.</p>
+  <div class="actions"><button class="secondary" onclick="resetModesLab()">Reset experiment</button><button class="primary" onclick="complete(4)">Complete propagation experiment →</button></div>
 </section>
 
-<section class="card" id="modes">
-  <div class="eyebrow">Step 4</div>
-  <h2>One path or many</h2>
-  <p class="lead">Shrink the core, or lengthen the wavelength, and at some point only one ray can exist. That crossing is the single-mode limit.</p>
-  <div class="scene-wrap">
-    <div>
-      <svg class="scene" id="modeSvg" viewBox="0 0 440 260" role="img" aria-label="A fiber seen from the side. Single mode shows one axial ray; multimode shows many rays zig-zagging at different angles.">
-        <rect x="0" y="0" width="440" height="260" fill="#f7fbfd"/>
-        <rect x="40" y="40" width="370" height="180" fill="#dfeef5" stroke="#a8c3d0"/>
-        <rect id="modeCore" x="40" y="115" width="370" height="30" fill="#cfe9f0" stroke="#8fb4c4"/>
-        <g id="modeRays"></g>
-        <line x1="40" y1="40" x2="40" y2="220" stroke="#17324d" stroke-width="3"/>
-        <text x="46" y="234" font-size="11" fill="#6b8598">fiber face</text>
-        <text id="modeCoreLab" x="46" y="34" font-size="11" fill="#6b8598"></text>
-        <text id="modeTag" x="300" y="234" font-size="12" font-weight="700" fill="#0b6f7a">single mode</text>
-      </svg>
-      <div class="gauge" id="vGauge"><span class="thr"></span><span class="mk" id="vMark" style="left:0"></span></div>
-      <div class="axis"><span style="left:0">V = 0</span><span class="thrl">2.405 cutoff</span><span style="left:100%">V = 6+</span></div>
-    </div>
-    <div>
-      <div class="ctl">
-        <label for="dia">Core diameter <b><span id="diao">50</span> µm</b></label>
-        <input id="dia" type="range" min="2" max="62" step="0.5" value="50">
-      </div>
-      <div class="ctl">
-        <label for="lam">Wavelength λ <b><span id="lamo">850</span> nm</b></label>
-        <input id="lam" type="range" min="600" max="1600" step="10" value="850">
-      </div>
-      <div id="modeStatus" class="status lost"><span class="dot"></span><span id="modeStatusText">Multimode</span></div>
-      <p class="reason" id="modeNote"></p>
-      <div class="stats">
-        <div class="stat"><small>V number</small><b id="sV">45.3</b></div>
-        <div class="stat"><small>Guided modes</small><b id="sM">1 025</b></div>
-        <div class="stat"><small>NA at these indices</small><b id="sNA2">0.243</b></div>
-      </div>
-    </div>
+<section class="panel" id="s5" hidden>
+  <div class="eyebrow">Stage 6 · Experiment 4</div>
+  <h2>One pulse, three fibers</h2>
+  <p>The designs differ in one way you can see: launch the same short pulse into each and look at what arrives at the far end. A step-index multimode fiber spreads the pulse by tens of nanoseconds per kilometre, because the steepest ray travels further than the axial one. Graded index cuts that spread by roughly Δ/8, because the longer path runs in lower-index glass. Single mode has one path, so it has no modal spread at all.</p>
+  <div class="formula"><b>Modal spread of a step-index fiber</b><math display="block"><mrow><mi>Δ</mi><msub><mi>t</mi><mtext>step</mtext></msub><mo>=</mo><mfrac><mrow><msub><mi>n</mi><mn>1</mn></msub><mi>L</mi><mi>Δ</mi></mrow><mi>c</mi></mfrac><mspace width="1em"/><mtext>with</mtext><mspace width="0.6em"/><mi>Δ</mi><mo>=</mo><mfrac><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>−</mo><msub><mi>n</mi><mn>2</mn></msub></mrow><msub><mi>n</mi><mn>1</mn></msub></mfrac></mrow></math></div>
+  <div class="formula"><b>Ideal graded index (parabolic profile)</b><math display="block"><mrow><mi>Δ</mi><msub><mi>t</mi><mtext>graded</mtext></msub><mo>≈</mo><mfrac><mrow><msub><mi>n</mi><mn>1</mn></msub><mi>L</mi><msup><mi>Δ</mi><mn>2</mn></msup></mrow><mrow><mn>8</mn><mi>c</mi></mrow></mfrac></mrow></math></div>
+  <p class="note">Both fibers here use n₁ = 1.48 and n₂ = 1.46 (Δ = 0.0135), so the step-index spread is about 67 ns per km. The graded-index curve adds 0.8 ns per km, because a real parabolic profile is never perfect and the measured spread lands nearer 1 ns/km than the ideal Δ² formula. Meridional rays only.</p>
+  <div class="controls">
+    <div class="control"><label for="linkLen">Link length L <output id="linkLenV" for="linkLen">1.0 km</output></label><input id="linkLen" type="range" min="0.1" max="5" step="0.1" value="1"></div>
+    <div class="control"><label for="pulseW">Input pulse width <output id="pulseWV" for="pulseW">0.10 ns</output></label><input id="pulseW" type="range" min="0.05" max="1" step="0.05" value="0.1"></div>
   </div>
-
-  <div class="kt" data-open="0">
-    <button class="ktbtn" type="button" data-kt><span>Why 2.405</span><span class="ktmark">Figure inside</span></button>
-    <div class="ktbody">
-      <p>V compares the core radius with the wavelength, weighted by how strongly the fiber guides. The fundamental mode has no cutoff, but the second mode only appears once V passes 2.405, the first zero of the Bessel function J₀. Below it there is nowhere for a second mode to fit.</p>
-      <svg viewBox="0 0 440 150" role="img" aria-label="A curve of mode count against V, flat at one mode up to V equal to 2.405 and rising after it.">
-        <rect x="0" y="0" width="440" height="150" fill="#f7fbfd"/>
-        <line x1="40" y1="125" x2="420" y2="125" stroke="#a8c3d0" stroke-width="1.4"/>
-        <line x1="40" y1="15" x2="40" y2="125" stroke="#a8c3d0" stroke-width="1.4"/>
-        <line x1="140" y1="15" x2="140" y2="125" stroke="#bd3d48" stroke-width="1.6" stroke-dasharray="5 4"/>
-        <path d="M40 118 L140 118 Q200 118 260 100 T420 40" fill="none" stroke="#0e9aa7" stroke-width="3"/>
-        <text x="146" y="30" font-size="11" font-weight="700" fill="#bd3d48">V = 2.405</text>
-        <text x="46" y="140" font-size="11" fill="#6b8598">V</text>
-        <text x="14" y="24" font-size="11" fill="#6b8598">modes</text>
-        <text x="60" y="112" font-size="11" fill="#0b6f7a">1</text>
-      </svg>
-    </div>
+  <div class="lab"><svg id="raceSvg" viewBox="0 0 470 310" role="img" aria-label="Three output pulses on one shared time axis: a wide pulse from step-index multimode, a narrow one from graded-index multimode, and the input pulse width from single mode."></svg></div>
+  <p class="note">One lane per fiber, all on the same time axis. The dashed line at the left is the launch; the solid curve is the pulse after the link, measured at half maximum.</p>
+  <div class="metrics" aria-live="polite">
+    <div class="metric"><strong id="outSI">—</strong><small>Step-index multimode</small></div>
+    <div class="metric"><strong id="outGI">—</strong><small>Graded-index multimode</small></div>
+    <div class="metric"><strong id="outSM">—</strong><small>Single mode</small></div>
   </div>
-
-  <div class="eqlist">
-    <div class="eqrow"><div class="name">Normalised frequency</div>
-      <div class="mth"><i>V</i> = <span class="frac"><span>2π <i>a</i></span><span><i>λ</i></span></span> NA = <span class="frac"><span>2π <i>a</i></span><span><i>λ</i></span></span> <span class="sqrt"><i>n</i><sub>1</sub><sup>2</sup> − <i>n</i><sub>2</sub><sup>2</sup></span></div>
-      <small>a is the core radius, λ the free-space wavelength. Everything that decides the mode count is in this one number.</small></div>
-    <div class="eqrow"><div class="name">Single-mode condition</div>
-      <div class="mth"><i>V</i> &lt; 2.405</div>
-      <small>Step-index fiber. A standard single-mode fiber sits at V ≈ 2.1 to 2.3 at 1310 nm: far enough below the cutoff to be safe, close enough to keep the light well confined.</small></div>
-    <div class="eqrow"><div class="name">How many modes when V is large</div>
-      <div class="mth"><i>M</i> ≈ <span class="frac"><span><i>V</i><sup>2</sup></span><span>2</span></span></div>
-      <small>For a step-index fiber. Doubling V quadruples the mode count, which is why a 50 µm core at 850 nm carries about a thousand of them.</small></div>
-  </div>
-  <div class="note" style="margin-top:14px"><b>Assumption.</b> A step-index profile and a straight fiber. Bending shifts the cutoff slightly, and a graded-index fiber has a different (roughly V²/4) mode count.</div>
+  <p id="raceText" class="callout" aria-live="polite"></p>
+  <p class="note"><b>What this model leaves out:</b> chromatic (material) dispersion, which also widens a single-mode pulse and is what really limits a long single-mode link; polarisation mode dispersion; bending and connector loss. The input is taken as a Gaussian and the output as that Gaussian widened by the modal spread, so these are the idealised limits of the model, not datasheet numbers.</p>
+  <div class="actions"><button class="secondary" onclick="resetRace()">Reset experiment</button><button class="primary" onclick="complete(5)">Complete dispersion experiment &amp; start quiz →</button></div>
 </section>
 
-<section class="card" id="profile">
-  <div class="eyebrow">Step 5</div>
-  <h2>Step index against graded index</h2>
-  <p class="lead">Same launch, same length. The step-index ray travels straight lines and covers different distances; the graded-index ray bends continuously, and its paths nearly re-converge at the end.</p>
-  <div class="two">
-    <div>
-      <h3>Step index</h3>
-      <svg class="scene" id="stepSvg" viewBox="0 0 440 240" role="img" aria-label="Step-index fiber with straight zig-zag rays of different angles, and a wide output pulse.">
-        <rect x="0" y="0" width="440" height="240" fill="#f7fbfd"/>
-        <rect x="40" y="30" width="350" height="180" fill="#dfeef5" stroke="#a8c3d0"/>
-        <rect id="stepCore" x="40" y="90" width="350" height="60" fill="#cfe9f0" stroke="#8fb4c4"/>
-        <g id="stepRays"></g>
-        <g id="stepPulse"></g>
-        <line x1="40" y1="30" x2="40" y2="210" stroke="#17324d" stroke-width="3"/>
-        <text x="46" y="226" font-size="11" fill="#6b8598">launch</text>
-      </svg>
-      <div class="stats">
-        <div class="stat"><small>Longest path</small><b id="sStepPath">—</b></div>
-        <div class="stat"><small>Arrival spread</small><b id="sStepSpread">—</b></div>
-      </div>
-    </div>
-    <div>
-      <h3>Graded index</h3>
-      <svg class="scene" id="gradSvg" viewBox="0 0 440 240" role="img" aria-label="Graded-index fiber with curved rays that bend back towards the axis, and a narrow output pulse.">
-        <rect x="0" y="0" width="440" height="240" fill="#f7fbfd"/>
-        <rect x="40" y="30" width="350" height="180" fill="#dfeef5" stroke="#a8c3d0"/>
-        <rect id="gradCore" x="40" y="90" width="350" height="60" fill="url(#gradFill)" stroke="#8fb4c4"/>
-        <defs><linearGradient id="gradFill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#b9dde9"/><stop offset="0.5" stop-color="#d8eef4"/><stop offset="1" stop-color="#b9dde9"/>
-        </linearGradient></defs>
-        <g id="gradRays"></g>
-        <g id="gradPulse"></g>
-        <line x1="40" y1="30" x2="40" y2="210" stroke="#17324d" stroke-width="3"/>
-        <text x="46" y="226" font-size="11" fill="#6b8598">launch</text>
-      </svg>
-      <div class="stats">
-        <div class="stat"><small>Longest path</small><b id="sGradPath">—</b></div>
-        <div class="stat"><small>Arrival spread</small><b id="sGradSpread">—</b></div>
-      </div>
-    </div>
-  </div>
-  <div class="ctl" style="margin-top:14px">
-    <label for="pang">Launch angle of the steepest ray <b><span id="pango">8</span>°</b></label>
-    <input id="pang" type="range" min="0" max="12" step="0.2" value="8">
-  </div>
-  <p class="reason" id="profileNote"></p>
-
-  <div class="eqlist">
-    <div class="eqrow"><div class="name">Relative index difference</div>
-      <div class="mth">Δ = <span class="frac"><span><i>n</i><sub>1</sub> − <i>n</i><sub>2</sub></span><span><i>n</i><sub>1</sub></span></span></div>
-      <small>A typical silica fiber has Δ around 0.01: a one percent step. Small, but it is the whole mechanism.</small></div>
-    <div class="eqrow"><div class="name">Step index: path length and delay</div>
-      <div class="mth"><i>s</i> = <span class="frac"><span><i>L</i></span><span>cos <i>θ</i></span></span>, &nbsp; Δ<i>t</i> = <span class="frac"><span><i>n</i><sub>1</sub> <i>L</i> Δ</span><span><i>c</i></span></span></div>
-      <small>The steepest guided ray is longer by 1/cos θ, and light in the core travels at c/n₁, so the delay grows with both the angle and the length. This is modal dispersion.</small></div>
-    <div class="eqrow"><div class="name">Graded index: why the spread shrinks</div>
-      <div class="mth">Δ<i>t</i> ≈ <span class="frac"><span><i>n</i><sub>1</sub> <i>L</i> Δ<sup>2</sup></span><span>8<i>c</i></span></span></div>
-      <small>An optimised parabolic profile (α = 2). The longer path runs through lower-index glass, so the extra distance is nearly cancelled by the higher speed, and the spread falls by roughly a factor of Δ/8.</small></div>
-  </div>
-  <div class="note" style="margin-top:14px"><b>Assumption.</b> Meridional rays only, an ideal parabolic profile for the graded case, and no mode coupling. In a real graded fiber the profile is never perfect, so the measured spread lands nearer 1 ns/km than the ideal formula predicts.</div>
-</section>
-
-<section class="card" id="race">
-  <div class="eyebrow">Step 6</div>
-  <h2>The race: one pulse, three fibers</h2>
-  <p class="lead">The same short pulse launched into all three. What comes out the far end is the whole argument for graded index and for single mode.</p>
-  <svg class="scene" id="raceSvg" viewBox="0 0 456 312" role="img" aria-label="Three output pulses on one time axis: a very wide pulse from step-index multimode, a narrow one from graded-index multimode, and the narrowest from single mode.">
-    <rect x="0" y="0" width="456" height="312" fill="#f7fbfd"/>
-    <g id="raceGrid"></g>
-    <g id="raceTraces"></g>
-    <g id="raceLabels"></g>
-    <line x1="62" y1="262" x2="428" y2="262" stroke="#a8c3d0" stroke-width="1.4"/>
-    <text x="62" y="298" font-size="10" fill="#6b8598" id="raceAxisLab">time from launch, ns</text>
-  </svg>
-  <div class="two">
-    <div class="ctl">
-      <label for="len">Link length <b><span id="leno">1.0</span> km</b></label>
-      <input id="len" type="range" min="0.1" max="2" step="0.05" value="1">
-    </div>
-    <div class="ctl">
-      <label for="tau">Input pulse width <b><span id="tauo">0.10</span> ns</b></label>
-      <input id="tau" type="range" min="0.05" max="1" step="0.05" value="0.1">
-    </div>
-  </div>
-  <div class="stats">
-    <div class="stat"><small>Step-index multimode</small><b id="sOutSI">—</b></div>
-    <div class="stat"><small>Graded-index multimode</small><b id="sOutGI">—</b></div>
-    <div class="stat"><small>Single mode</small><b id="sOutSM">—</b></div>
-    <div class="stat"><small>Spread ratio, step to graded</small><b id="sRatio">—</b></div>
-  </div>
-  <p class="reason" id="raceNote"></p>
-  <div class="note" style="margin-top:14px"><b>What this model leaves out.</b> Chromatic dispersion, which also widens a single-mode pulse and is what actually limits a long single-mode link. Polarisation mode dispersion, bending and connector loss, and any dispersion compensation. The input is taken as a Gaussian, and the output is that Gaussian convolved with a rectangular modal spread. The numbers are the idealised limit of the model, not a datasheet.</div>
-</section>
-
-<section class="card" id="check">
-  <div class="eyebrow">Check yourself</div>
-  <h2>Six questions</h2>
-  <p class="lead">Answer each one and you get the reason straight away.</p>
+<section class="panel" id="s6" hidden>
+  <div class="eyebrow">Stage 6 · Final assessment</div>
+  <h2>Optical Fiber Knowledge Check</h2>
+  <p>Answer all 28 questions. You can move back and forth and change answers; correctness and explanations appear only after you submit.</p>
+  <b id="qCount">Question 1 of 28</b> · <span id="answered">Answered: 0 / 28</span>
+  <div class="bar"><span id="qbar"></span></div>
   <div id="quiz"></div>
+  <div class="actions">
+    <button class="secondary" id="prev" onclick="moveQ(-1)">← Previous</button>
+    <button class="secondary" id="next" onclick="moveQ(1)">Next →</button>
+    <button class="primary" id="submit" onclick="submitQuiz()" disabled>Submit quiz &amp; view results</button>
+  </div>
+  <p id="hint" class="note" aria-live="polite">Answer every question to enable submission.</p>
+  <div id="results" class="hidden" aria-live="polite"></div>
 </section>
-
-</main>
-<footer>Dr. Ahmed Farghal · Sohag University · EE 462 Optical Fiber Communications · Interactive study page · Model: silica fiber, n₁ = 1.48, n₂ = 1.46 unless you move the sliders.</footer>
+</main></div></div>
+<footer>Optical Fiber Virtual Laboratory · EE 462 · one self-contained page, no external fonts, scripts or network connection</footer>
 <script>
-(function(){
-"use strict";
-var D2R=Math.PI/180,R2D=180/Math.PI,C=2.998e8,NS="http://www.w3.org/2000/svg";
-var S={n1:1.48,n2:1.46,th1:20,launch:10,fangle:12,dia:50,lam:850,L:1.0,tau:0.10,pang:8};
-function $(id){return document.getElementById(id);}
-function clamp(v,a,b){return v<a?a:(v>b?b:v);}
-function f(v,d){return v.toFixed(d);}
-function grp(v){var s=Math.round(v).toString(),o="",c=0,i;
-  for(i=s.length-1;i>=0;i--){o=s.charAt(i)+o;c++;if(c%3===0&&i>0)o="\u2009"+o;}return o;}
-function naOf(n1,n2){return Math.sqrt(Math.max(0,n1*n1-n2*n2));}
-function thcOf(n1,n2){var r=n2/n1;return r>=1?NaN:Math.asin(clamp(r,-1,1));}
-function fresnel(n1,n2,th1){
-  var s2=n1*Math.sin(th1)/n2;
-  if(s2>=1)return 1;
-  var th2=Math.asin(s2),c1=Math.cos(th1),c2=Math.cos(th2);
-  var rs=(n1*c1-n2*c2)/(n1*c1+n2*c2),rp=(n1*c2-n2*c1)/(n1*c2+n2*c1);
-  return (rs*rs+rp*rp)/2;
-}
-function setLine(id,x1,y1,x2,y2){var e=$(id);e.setAttribute("x1",f(x1,1));e.setAttribute("y1",f(y1,1));e.setAttribute("x2",f(x2,1));e.setAttribute("y2",f(y2,1));}
-function arcUp(cx,cy,r,a1,a2){var d="",n=20,i,a,x,y;
-  for(i=0;i<=n;i++){a=a1+(a2-a1)*i/n;x=cx-r*Math.sin(a);y=cy-r*Math.cos(a);d+=(i?" L":"M")+f(x,1)+" "+f(y,1);}return d;}
-function arcDn(cx,cy,r,a1,a2){var d="",n=20,i,a,x,y;
-  for(i=0;i<=n;i++){a=a1+(a2-a1)*i/n;x=cx+r*Math.sin(a);y=cy+r*Math.cos(a);d+=(i?" L":"M")+f(x,1)+" "+f(y,1);}return d;}
-function el(tag,attrs,parent){var e=document.createElementNS(NS,tag),k;
-  for(k in attrs){if(attrs.hasOwnProperty(k))e.setAttribute(k,attrs[k]);}
-  if(parent)parent.appendChild(e);return e;}
-function clear(n){while(n.firstChild)n.removeChild(n.firstChild);}
+const $=id=>document.getElementById(id);
+const D=x=>x*180/Math.PI, R=x=>x*Math.PI/180, F=(x,n=2)=>Number.isFinite(x)?x.toFixed(n):'—';
+const names=["Core concepts","Total internal reflection","Acceptance angle & NA","Fiber structures","Propagation modes","Pulse dispersion","Final assessment"];
+const navBtns=Array.from(document.querySelectorAll('#nav button'));
+let done=new Set(), stage=0;
 
-/* ---------- 1. total internal reflection ---------- */
-function drawTIR(){
-  var n1=S.n1,n2=S.n2,th1=S.th1*D2R,thc=thcOf(n1,n2);
-  var cx=200,cy=150,L=148;
-  $("tirCoreLab").textContent="core n\u2081 = "+f(n1,3);
-  $("tirCladLab").textContent="cladding n\u2082 = "+f(n2,3);
-  setLine("tirInc",cx-L*Math.sin(th1),cy-L*Math.cos(th1),cx,cy);
-  setLine("tirRef",cx,cy,cx+L*Math.sin(th1),cy-L*Math.cos(th1));
-  var R=fresnel(n1,n2,th1),crit=!isNaN(thc)&&th1>=thc;
-  $("tirRef").setAttribute("opacity",f(0.3+0.7*R,2));
-  $("tirRef").setAttribute("stroke-width",crit?"4":"3");
-  var th2=null;
-  if(!crit)th2=Math.asin(clamp(n1*Math.sin(th1)/n2,-1,1));
-  if(th2!==null){
-    var t=Math.min(175,(292-cy)/Math.max(0.02,Math.cos(th2)),(432-cx)/Math.max(0.02,Math.sin(th2)));
-    setLine("tirRefr",cx,cy,cx+t*Math.sin(th2),cy+t*Math.cos(th2));
-    $("tirRefr").style.display="";
-    $("tirRefr").setAttribute("opacity",f(0.35+0.65*(1-R),2));
-    $("tirArc2").style.display="";
-    $("tirArc2").setAttribute("d",arcDn(cx,cy,58,0,th2));
-    var p2x=cx+70*Math.sin(th2*0.6),p2y=cy+70*Math.cos(th2*0.6);
-    $("tirLab2").setAttribute("x",f(p2x+6,1));$("tirLab2").setAttribute("y",f(p2y+4,1));
-    $("tirLab2").textContent="\u03b8\u2082 = "+f(th2*R2D,1)+"\u00b0";
-    $("tirLab2").style.display="";
-    $("tirNoOut").setAttribute("opacity","0");
-  }else{
-    $("tirRefr").style.display="none";
-    $("tirArc2").style.display="none";
-    $("tirLab2").style.display="none";
-    $("tirNoOut").setAttribute("opacity","1");
-  }
-  if(!isNaN(thc)){
-    setLine("tirCrit",cx,cy,cx-132*Math.sin(thc),cy-132*Math.cos(thc));
-    var p=arcUp(cx,cy,112,0,thc);
-    $("tirWedge").setAttribute("d",p+" L"+cx+" "+cy+" Z");
-    $("tirArcC").setAttribute("d",arcUp(cx,cy,96,0,thc));
-    var lcx=cx-132*Math.sin(thc),lcy=cy-132*Math.cos(thc);
-    $("tirLabC").setAttribute("x",f(lcx+8,1));
-    $("tirLabC").setAttribute("y",f(lcy-16,1));
-    $("tirLabC").setAttribute("text-anchor","start");
-    $("tirLabC").textContent="\u03b8c = "+f(thc*R2D,1)+"\u00b0";
-  }
-  $("tirArc1").setAttribute("d",arcUp(cx,cy,78,0,th1));
-  var p1x=cx-90*Math.sin(th1*0.55),p1y=cy-90*Math.cos(th1*0.55);
-  $("tirLab1").setAttribute("x",f(p1x-8,1));$("tirLab1").setAttribute("y",f(p1y-4,1));
-  $("tirLab1").setAttribute("text-anchor","end");
-  $("tirLab1").textContent="\u03b8\u2081 = "+f(S.th1,1)+"\u00b0";
-  var st=$("tirStatus"),tx=$("tirStatusText");
-  if(crit){st.className="status up";tx.textContent="Total internal reflection: all of it comes back";}
-  else{st.className="status marg";tx.textContent="Partly reflected, the rest leaves the core";}
-  $("sThc").textContent=isNaN(thc)?"none":f(thc*R2D,1)+"\u00b0";
-  $("sTh2").textContent=(th2===null)?"none":f(th2*R2D,1)+"\u00b0";
-  var rp=R*100,rps=(rp<0.01?f(rp,3):(rp<1?f(rp,2):f(rp,1)))+"%";
-  $("sR").textContent=rps;
-  $("tirNote").textContent=crit
-    ? "Past the critical angle by "+f(S.th1-thc*R2D,1)+"\u00b0, so there is no refracted direction left: the boundary returns the whole ray. This is the ray a fiber keeps."
-    : "Only "+(R*100<0.01?f(R*100,3):f(R*100,2))+"% comes back here. The rest leaves the core into the cladding, so a fiber cannot hold a ray that meets the wall this steeply.";
-}
-
-/* ---------- 2. acceptance angle ---------- */
-function drawNA(){
-  var n1=S.n1,n2=S.n2,na=naOf(n1,n2),tha=Math.asin(clamp(na,0,1));
-  var th=S.launch*D2R,fx=150,cy=150,half=32,Rr=125;
-  var ux=fx-Rr*Math.cos(tha),uy=cy-Rr*Math.sin(tha),dx=fx-Rr*Math.cos(tha),dy=cy+Rr*Math.sin(tha);
-  $("naCone").setAttribute("points",fx+","+cy+" "+f(ux,1)+","+f(uy,1)+" "+f(dx,1)+","+f(dy,1));
-  setLine("naConeUp",fx,cy,ux,uy);
-  setLine("naConeDn",fx,cy,dx,dy);
-  $("naArcA").setAttribute("d",arcUp(fx,cy,62,0,tha));
-  $("naLabA").setAttribute("x",f(fx+8,1));$("naLabA").setAttribute("y",f(cy-46,1));
-  $("naLabA").setAttribute("text-anchor","start");
-  $("naLabA").textContent="\u03b8a = "+f(tha*R2D,1)+"\u00b0";
-  $("naLabA").textContent="\u03b8a = "+f(tha*R2D,1)+"\u00b0";
-  var tc=Math.asin(clamp(Math.sin(th)/n1,-1,1));
-  var thc=thcOf(n1,n2),tmax=Math.PI/2-thc,guided=(Math.abs(th)<1e-6)||(tc<=tmax+1e-9);
-  var pts=[[fx-Rr*Math.cos(th),cy-Rr*Math.sin(th)],[fx,cy]];
-  var tanT=Math.tan(tc);
-  if(Math.abs(tc)<1e-4){
-    pts.push([435,cy]);
-  }else{
-    var firstX=fx+half/tanT,step=2*half/tanT,x,y,d;
-    if(firstX>435){
-      pts.push([435,cy+(435-fx)*tanT]);
-    }else{
-      pts.push([firstX,cy+half]);x=firstX;y=cy+half;d=-1;
-      if(guided){
-        var guard=0;
-        while(x<435&&guard++<40){
-          var nx=x+step,ny=(d>0)?cy+half:cy-half;
-          if(nx>435){var fr=(435-x)/step;pts.push([435,y+fr*(ny-y)]);break;}
-          pts.push([nx,ny]);x=nx;y=ny;d=-d;
-        }
-      }else{
-        var th2c=Math.asin(clamp(n1*Math.sin(tc)/n2,-1,1));
-        var t2=Math.min((258-(cy+half))/Math.max(0.05,Math.cos(th2c)),(435-firstX)/Math.max(0.05,Math.sin(th2c)));
-        pts.push([firstX+t2*Math.sin(th2c),cy+half+t2*Math.cos(th2c)]);
-      }
-    }
-  }
-  var poly="",i;
-  for(i=0;i<pts.length;i++)poly+=(i?" ":"")+f(pts[i][0],1)+","+f(pts[i][1],1);
-  $("naRay").setAttribute("points",poly);
-  $("naRay").setAttribute("stroke",guided?"#0e9aa7":"#bd3d48");
-  $("naDot").setAttribute("cy",cy);
-  var st=$("naStatus"),tx=$("naStatusText");
-  if(guided){st.className="status up";tx.textContent="Inside the cone: the ray is guided";}
-  else{st.className="status lost";tx.textContent="Outside the cone: the ray escapes into the cladding";}
-  $("naVerdict").textContent=guided?"guided":"escapes";
-  $("naVerdict").setAttribute("fill",guided?"#16845b":"#bd3d48");
-  $("naVerdict").setAttribute("x",guided?"250":"215");
-  $("sNA").textContent=f(na,3);
-  $("sTha").textContent=f(tha*R2D,1)+"\u00b0";
-  $("sThc2").textContent=f(tc*R2D,1)+"\u00b0";
-  var wallAngle=90-tc*R2D;
-  $("naNote").textContent=guided
-    ? "sin \u03b8 = "+f(Math.sin(th),3)+" is under sin \u03b8a = "+f(na,3)+", so the ray enters the core at "+f(tc*R2D,1)+"\u00b0 to the axis and meets the wall at "+f(wallAngle,1)+"\u00b0 from the normal, past the critical angle of "+f(thc*R2D,1)+"\u00b0. It keeps bouncing to the far end."
-    : "sin \u03b8 = "+f(Math.sin(th),3)+" is over sin \u03b8a = "+f(na,3)+". The ray still enters, at "+f(tc*R2D,1)+"\u00b0 to the axis, but it then meets the wall at only "+f(wallAngle,1)+"\u00b0 from the normal, short of the "+f(thc*R2D,1)+"\u00b0 it needs, so it refracts out at the first wall.";
-}
-
-/* ---------- 2. the fiber itself ---------- */
-function drawFiber(){
-  var n1=S.n1,n2=S.n2,th=S.fangle*D2R,thc=thcOf(n1,n2),tmax=Math.PI/2-thc;
-  var tc=Math.asin(clamp(Math.sin(th)/n1,-1,1));
-  var guided=(Math.abs(th)<1e-6)||(tc<=tmax+1e-9);
-  var fx=30,cy=150,half=18,X1=430,L=95;
-  var pts=[[fx-L*Math.cos(th),cy-L*Math.sin(th)],[fx,cy]];
-  var bx=null,by=null,tanT=Math.tan(tc);
-  if(Math.abs(tc)<1e-4){
-    pts.push([X1,cy]);
-  }else{
-    var step=2*half/tanT,firstX=fx+half/tanT,x,y,d,guard=0;
-    if(firstX>X1){pts.push([X1,cy+(X1-fx)*tanT]);}
-    else if(!guided){
-      bx=firstX;by=cy+half;pts.push([bx,by]);
-      var th2=Math.asin(clamp(n1*Math.sin(Math.PI/2-tc)/n2,-1,1));
-      var t2=Math.min((292-by)/Math.max(0.05,Math.cos(th2)),(X1-bx)/Math.max(0.05,Math.sin(th2)));
-      pts.push([bx+t2*Math.sin(th2),by+t2*Math.cos(th2)]);
-    }else{
-      bx=firstX;by=cy+half;pts.push([bx,by]);x=bx;y=by;d=-1;
-      while(x<X1&&guard++<40){
-        var nx=x+step,ny=(d>0)?cy+half:cy-half;
-        if(nx>X1){var fr=(X1-x)/step;pts.push([X1,y+fr*(ny-y)]);break;}
-        pts.push([nx,ny]);x=nx;y=ny;d=-d;
-      }
-    }
-  }
-  var poly="",i;
-  for(i=0;i<pts.length;i++)poly+=(i?" ":"")+f(pts[i][0],1)+","+f(pts[i][1],1);
-  $("fibRay").setAttribute("points",poly);
-  $("fibRay").setAttribute("stroke",guided?"#0e9aa7":"#bd3d48");
-  if(bx!==null){
-    var wa=Math.PI/2-tc;
-    setLine("fibNormal",bx,by-50,bx,by+50);
-    $("fibArcW").setAttribute("d",arcUp(bx,by,40,0,wa));
-    setLine("fibCrit",bx,by,bx+52*Math.sin(thc),by+52*Math.cos(thc));
-    $("fibArcC").setAttribute("d",arcDn(bx,by,40,0,thc));
-    $("fibLabW").setAttribute("x",f(bx+10,1));$("fibLabW").setAttribute("y",f(by-52,1));
-    $("fibLabW").setAttribute("text-anchor","start");
-    $("fibLabW").textContent="\u03b8wall = "+f(90-tc*R2D,1)+"\u00b0";
-    $("fibLabC").setAttribute("x",f(bx+52*Math.sin(thc)+6,1));
-    $("fibLabC").setAttribute("y",f(by+52*Math.cos(thc)+13,1));
-    $("fibLabC").setAttribute("text-anchor","start");
-    $("fibLabC").textContent="\u03b8c = "+f(thc*R2D,1)+"\u00b0";
-    $("fibNormal").style.display="";$("fibArcW").style.display="";
-    $("fibArcC").style.display="";
-    $("fibCrit").style.display="";$("fibLabW").style.display="";$("fibLabC").style.display="";
-  }else{
-    $("fibNormal").style.display="none";$("fibArcW").style.display="none";
-    $("fibArcC").style.display="none";
-    $("fibCrit").style.display="none";$("fibLabW").style.display="none";$("fibLabC").style.display="none";
-  }
-  var st=$("fibStatus"),tx=$("fibStatusText");
-  if(guided){st.className="status up";tx.textContent="Guided: every hit is total internal reflection";}
-  else{st.className="status lost";tx.textContent="Not guided: it leaks out at the first wall";}
-  $("fibTag").textContent=guided?"bouncing along the core":"escapes into the cladding";
-  $("fibTag").setAttribute("fill",guided?"#16845b":"#bd3d48");
-  var wallAng=(bx===null)?null:90-tc*R2D;
-  $("sWall").textContent=(wallAng===null)?"\u2014":f(wallAng,1)+"\u00b0";
-  $("sThc3").textContent=f(thc*R2D,1)+"\u00b0";
-  var nb=(tc<0.01)?null:1/(2*25e-6*Math.tan(tc));
-  $("sBounce").textContent=(!guided)?"none, it leaves":((nb===null)?"straight down the axis":grp(nb));
-  var note;
-  if(nb===null){
-    note="Launched straight down the axis, so the ray never touches the wall at all: it runs to the far end along the core.";
-  }else if(guided){
-    note="At "+f(S.fangle,1)+"\u00b0 in air the ray enters the core at "+f(tc*R2D,1)+"\u00b0 to the axis, so it meets the wall at "+f(wallAng,1)+"\u00b0 from the normal, which is past the critical angle of "+f(thc*R2D,1)+"\u00b0. In one metre of a 50 \u00b5m core it would hit that wall about "+grp(nb)+" times, and every one of them is total internal reflection.";
-  }else{
-    note="At "+f(S.fangle,1)+"\u00b0 in air the ray enters at "+f(tc*R2D,1)+"\u00b0 to the axis and meets the wall at only "+f(wallAng,1)+"\u00b0 from the normal. That is short of the "+f(thc*R2D,1)+"\u00b0 it needs, so the first hit lets it out into the cladding and the fiber loses it.";
-  }
-  $("fibNote").textContent=note;
-}
-
-/* ---------- index sliders, shared by both sections ---------- */
-var SL=["n1","n1b"],SL2=["n2","n2b"];
-var GAPMIN=0.010,GAPMAX=0.030;
-function setIdx(src){
-  var n1,n2;
-  if(src&&SL.indexOf(src)>=0){n1=parseFloat($(src).value);n2=parseFloat($(SL2[0]).value);}
-  else if(src&&SL2.indexOf(src)>=0){n1=parseFloat($(SL[0]).value);n2=parseFloat($(src).value);}
-  else{n1=parseFloat($(SL[0]).value);n2=parseFloat($(SL2[0]).value);}
-  /* the cladding is tied to the core: 0.010 to 0.030 below it, never at or above it */
-  var lo=n1-GAPMAX,hi=n1-GAPMIN;
-  if(n2>hi)n2=hi;
-  if(n2<lo)n2=lo;
-  S.n1=n1;S.n2=n2;
-  SL.forEach(function(id){$(id).value=n1;$(id+"o").textContent=f(n1,3);});
-  SL2.forEach(function(id){
-    var e=$(id);
-    e.min=lo.toFixed(3);e.max=hi.toFixed(3);e.step="0.001";
-    e.value=n2;
-    $(id+"o").textContent=f(n2,3);
-    var band=$(id+"band");
-    if(band)band.textContent="allowed "+f(lo,3)+" to "+f(hi,3)+", always below the core";
+function upd(){
+  const pct=Math.round(done.size/names.length*100);
+  $('progressFill').style.width=pct+'%';
+  $('progressPct').textContent=pct+'% completed';
+  $('progressLabel').textContent='Stage '+(stage+1)+' of '+names.length+' · '+names[stage];
+  navBtns.forEach((b,i)=>{
+    b.disabled = i>0 && !done.has(i-1) && i!==stage;
+    b.classList.toggle('active', i===stage);
+    if(i===stage){b.setAttribute('aria-current','step');}else{b.removeAttribute('aria-current');}
+    b.textContent=(i+1)+'. '+names[i]+(done.has(i)?' ✓':'');
   });
-  drawAll();
+}
+function show(i){
+  if(i>0 && !done.has(i-1) && !done.has(i)) return;
+  stage=i;
+  document.querySelectorAll('.panel').forEach((p,j)=>{p.hidden=(j!==i);});
+  upd();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function complete(i){ done.add(i); upd(); show(Math.min(names.length-1,i+1)); }
+navBtns.forEach(b=>{b.onclick=()=>show(+b.dataset.s);});
+
+/* ---------- Stage 2: total internal reflection ---------- */
+function tir(){
+  const n1=+$('n1').value, n2el=$('n2');
+  const n2max=+(n1-0.01).toFixed(2);
+  n2el.max=n2max.toFixed(2);
+  let n2=Math.min(+n2el.value,n2max);
+  if(+n2el.value!==n2){n2el.value=n2.toFixed(2);}
+  const a=+$('angle').value;
+  const c=D(Math.asin(n2/n1));
+  const isTIR=a>c+1e-6, nearCrit=Math.abs(a-c)<=0.5;
+  const t=isTIR?null:D(Math.asin(Math.min(1,(n1/n2)*Math.sin(R(a)))));
+  $('n1v').textContent=n1.toFixed(2);
+  $('n2v').textContent=n2.toFixed(2);
+  $('av').textContent=a+'°';
+  $('crit').textContent=F(c,1)+'°';
+  $('tirState').textContent=isTIR?'Total internal reflection':(nearCrit?'At the critical angle':'Refraction into cladding');
+  $('refract').textContent=isTIR?'None':F(t,1)+'°';
+  $('tirText').textContent=isTIR
+    ? 'θᵢ is above θc, so the ray is totally internally reflected: no power crosses the boundary and the ray stays in the core.'
+    : (nearCrit
+      ? 'θᵢ is at the critical angle: the refracted ray runs along the boundary, with θₜ = 90°.'
+      : 'θᵢ is below θc: part of the ray refracts into the cladding and is lost, so this ray is not guided.');
+  const xi=235, yi=100, L=85;
+  const dx=L*Math.sin(R(a)), dy=L*Math.cos(R(a));
+  const ix=xi-dx, iy=yi+dy, rx=xi+dx, ry=yi+dy;
+  const td=Math.min(t===null?89:t,89);
+  const Lr=Math.min(L+20,(yi-34)/Math.max(Math.cos(R(td)),0.02));
+  const fx=xi+Lr*Math.sin(R(td)), fy=yi-Lr*Math.cos(R(td));
+  const second=isTIR
+    ? '<line x1="'+xi+'" y1="'+yi+'" x2="'+rx.toFixed(1)+'" y2="'+ry.toFixed(1)+'" stroke="#d84d32" stroke-width="3.5"/>'
+    : '<line x1="'+xi+'" y1="'+yi+'" x2="'+fx.toFixed(1)+'" y2="'+fy.toFixed(1)+'" stroke="#23865b" stroke-width="3.5" stroke-dasharray="8 5"/>';
+  const mxi=(ix+xi)/2, myi=(iy+yi)/2, mfx=(xi+fx)/2, mfy=(yi+fy)/2;
+  $('tirSvg').innerHTML=
+    '<rect x="12" y="30" width="446" height="200" rx="12" fill="#cbdde7" stroke="#6e899a"/>'+
+    '<rect x="12" y="100" width="446" height="90" fill="#e9c879" stroke="#a77a24"/>'+
+    '<line x1="235" y1="40" x2="235" y2="222" stroke="#718899" stroke-dasharray="5 5"/>'+
+    '<text class="s-md" x="24" y="74">cladding · n₂</text>'+
+    '<text class="s-sm" x="452" y="120" text-anchor="end">boundary</text>'+
+    '<text class="s-md" x="24" y="182" font-weight="700">core · n₁</text>'+
+    '<line x1="'+ix.toFixed(1)+'" y1="'+iy.toFixed(1)+'" x2="'+xi+'" y2="'+yi+'" stroke="#d84d32" stroke-width="3.5"/>'+
+    second+
+    '<text class="s-sm" x="'+(mxi-14).toFixed(1)+'" y="'+(myi+4).toFixed(1)+'" text-anchor="end">θᵢ = '+a+'°</text>'+
+    (isTIR?'':'<text class="s-sm" x="'+(mfx+12).toFixed(1)+'" y="'+(mfy-10).toFixed(1)+'">θₜ = '+F(t,1)+'°</text>');
+}
+['n1','n2','angle'].forEach(id=>{$(''+id).oninput=tir;});
+
+/* ---------- Stage 3: acceptance angle and NA ---------- */
+function accept(){
+  const n1=+$('a1').value, n2el=$('a2');
+  const n2max=+(n1-0.01).toFixed(2);
+  n2el.max=n2max.toFixed(2);
+  let n2=Math.min(+n2el.value,n2max);
+  if(+n2el.value!==n2){n2el.value=n2.toFixed(2);}
+  const n0=+$('a0').value, a=+$('ia').value;
+  const na=Math.sqrt(Math.max(0,n1*n1-n2*n2));
+  const ratio=na/n0;
+  const th=D(Math.asin(Math.min(1,ratio)));
+  const ok=a<=th+1e-9;
+  $('a1v').textContent=n1.toFixed(2);
+  $('a2v').textContent=n2.toFixed(2);
+  $('a0v').textContent=n0.toFixed(2);
+  $('iaV').textContent=a+'°';
+  $('na').textContent=F(na,3);
+  $('thetaA').textContent=ratio>=1?'90.0°':F(th,1)+'°';
+  $('acceptState').textContent=ok?'Accepted':'Outside the cone';
+  $('accText').textContent=ratio>=1
+    ? 'The numerical aperture is larger than n₀, so every ray in this medium is accepted: the cone opens to 90°.'
+    : (ok
+      ? 'The input angle is inside the acceptance cone, so the ray enters the core above the critical angle and is guided.'
+      : 'The input angle is outside the acceptance cone, so the ray enters the core below the critical angle, crosses into the cladding and is lost.');
+  const xf=150, yax=120, Lc=130;
+  const dyC=Math.min(86,Math.tan(R(Math.min(th,44)))*Lc);
+  const L=Math.min(125,100/Math.max(Math.tan(R(a)),0.02));
+  const sy=yax-L*Math.tan(R(a));
+  const thIn=D(Math.asin(Math.min(1,(n0/n1)*Math.sin(R(a)))));
+  let path='M'+xf+' '+yax, x=xf, dir=-1;
+  if(thIn<0.15){ path+=' L438 '+yax; }
+  else{
+    const run=Math.min(320,18/Math.tan(R(thIn)));
+    while(x<438){ const nx=Math.min(438,x+run); path+=' L'+nx.toFixed(1)+' '+(yax+dir*18); x=nx; dir=-dir; }
+  }
+  const leak=ok
+    ? '<path d="'+path+'" fill="none" stroke="#d84d32" stroke-width="3.5"/>'
+    : '<path d="M'+xf+' '+yax+' L'+(xf+45)+' '+(yax-45*Math.tan(R(thIn))).toFixed(1)+' L'+(xf+95)+' 58" fill="none" stroke="#b84c4c" stroke-width="3.5" stroke-dasharray="8 5"/>'+
+      '<text class="s-sm" x="'+(xf+100)+'" y="46">leaks out</text>';
+  $('accSvg').innerHTML=
+    '<rect x="150" y="55" width="290" height="130" rx="8" fill="#cbdde7" stroke="#6e899a"/>'+
+    '<rect x="150" y="100" width="290" height="40" fill="#e9c879" stroke="#a77a24"/>'+
+    '<line x1="14" y1="120" x2="446" y2="120" stroke="#718899" stroke-dasharray="6 5"/>'+
+    '<line x1="150" y1="50" x2="150" y2="190" stroke="#355a70" stroke-width="2.5"/>'+
+    '<line x1="150" y1="120" x2="20" y2="'+(120-dyC).toFixed(1)+'" stroke="#0c8790" stroke-width="2" stroke-dasharray="7 5"/>'+
+    '<line x1="150" y1="120" x2="20" y2="'+(120+dyC).toFixed(1)+'" stroke="#0c8790" stroke-width="2" stroke-dasharray="7 5"/>'+
+    '<line x1="'+(150-L).toFixed(1)+'" y1="'+sy.toFixed(1)+'" x2="150" y2="120" stroke="#d84d32" stroke-width="3.5"/>'+
+    leak+
+    '<text class="s-sm" x="316" y="88">cladding</text>'+
+    '<text class="s-sm" x="160" y="134" font-weight="700">core</text>'+
+    '<text class="s-sm" x="150" y="205" text-anchor="middle">end face</text>'+
+    '';
+}
+['a1','a2','a0','ia'].forEach(id=>{$(''+id).oninput=accept;});
+function checkNA(){
+  const r=document.querySelector('input[name=nacheck]:checked');
+  $('naFeedback').textContent=!r?'Choose an option first.'
+    :(r.value==='1'?'Correct: lowering n₂ increases √(n₁²−n₂²), so NA rises.':'Not quite. With n₁ fixed, lowering n₂ increases the index difference and therefore NA.');
 }
 
-/* ---------- 3. single mode or multimode ---------- */
-var lastSingle=null;
-function drawModes(){
-  var a=S.dia/2,lam=S.lam/1000,na=naOf(S.n1,S.n2);
-  var V=2*Math.PI*a*na/lam,single=V<2.405,M=single?1:Math.round(V*V/2);
-  var w=clamp(8+46*(S.dia-2)/60,8,54),cy=130;
-  $("modeCore").setAttribute("y",f(cy-w/2,1));
-  $("modeCore").setAttribute("height",f(w,1));
-  $("modeCoreLab").textContent="core "+f(S.dia,1)+" \u00b5m";
-  var g=$("modeRays");clear(g);
-  if(single){
-    el("ellipse",{cx:225,cy:cy,rx:150,ry:Math.max(4,w/2-1),fill:"#0e9aa7",opacity:".14"},g);
-    el("line",{x1:40,y1:cy,x2:410,y2:cy,stroke:"#0e9aa7","stroke-width":3},g);
-    $("modeTag").textContent="one mode, one path";
+/* ---------- Stage 4: fiber structures ---------- */
+function profile(){
+  const graded=$('profile').value==='graded';
+  const a=+$('radius').value, n1=+$('coreIndex').value, cel=$('cladIndex');
+  const cmax=+(n1-0.005).toFixed(3);
+  cel.max=cmax.toFixed(3);
+  let n2=Math.min(+cel.value,cmax);
+  if(+cel.value!==n2){cel.value=n2.toFixed(3);}
+  $('radiusV').textContent=a+' μm';
+  $('coreIndexV').textContent=n1.toFixed(3);
+  $('cladIndexV').textContent=n2.toFixed(3);
+  $('deltaN').textContent=(n1-n2).toFixed(3);
+  $('profileType').textContent=graded?'Gradual / parabolic':'Abrupt step';
+  $('radiusRead').textContent=a+' μm';
+  const half=Math.max(14,Math.min(62,a*1.25)), cy=120;
+  let ray;
+  if(graded){
+    ray='<path d="M95 '+(cy+8)+' C150 '+(cy-half*0.85)+' 200 '+(cy-half*0.85)+' 250 '+cy+' S330 '+(cy+half*0.85)+' 385 '+(cy-half*0.4)+'" fill="none" stroke="#d84d32" stroke-width="3.5"/>';
   }else{
-    var nR=M<=6?M:(M<=60?5:7),thc=thcOf(S.n1,S.n2),i;
-    var tmax=Math.min((Math.PI/2-thc)*3.6,1.0);
-    for(i=1;i<=nR;i++){
-      var tc=tmax*(i/nR),pts=[[40,cy]],x,y,d,guard=0;
-      var half=w/2,step=2*half/Math.tan(tc),firstX=40+half/Math.tan(tc);
-      if(firstX>410){pts.push([410,cy+(410-40)*Math.tan(tc)]);}
-      else{
-        pts.push([firstX,cy+half]);x=firstX;y=cy+half;d=-1;
-        while(x<410&&guard++<60){
-          var nx=x+step,ny=(d>0)?cy+half:cy-half;
-          if(nx>410){var fr=(410-x)/step;pts.push([410,y+fr*(ny-y)]);break;}
-          pts.push([nx,ny]);x=nx;y=ny;d=-d;
-        }
-      }
-      var s="",k;
-      for(k=0;k<pts.length;k++)s+=(k?" ":"")+f(pts[k][0],1)+","+f(pts[k][1],1);
-      el("polyline",{points:s,fill:"none",stroke:"#0e9aa7","stroke-width":1.7,opacity:f(0.3+0.7*i/nR,2)},g);
-    }
-    $("modeTag").textContent=M+" paths";
+    const amp=half*0.78;
+    ray='<path d="M95 '+cy+' L130 '+(cy-amp).toFixed(1)+' L175 '+(cy+amp).toFixed(1)+' L220 '+(cy-amp).toFixed(1)+' L265 '+(cy+amp).toFixed(1)+' L310 '+(cy-amp).toFixed(1)+' L355 '+(cy+amp).toFixed(1)+' L385 '+cy+'" fill="none" stroke="#d84d32" stroke-width="3.5"/>';
   }
-  $("modeTag").setAttribute("x","408");
-  $("modeTag").setAttribute("text-anchor","end");
-  $("vMark").style.left=clamp(V/6*100,0.6,97).toFixed(2)+"%";
-  var st=$("modeStatus"),tx=$("modeStatusText");
-  if(single){st.className="status up";tx.textContent="Single mode: one guided mode";}
-  else{st.className="status marg";tx.textContent="Multimode: "+grp(M)+" guided modes";}
-  if(lastSingle!==null&&lastSingle!==single){
-    st.classList.remove("flash");void st.offsetWidth;st.classList.add("flash");
+  $('fiberCrossSvg').innerHTML=
+    '<rect x="12" y="40" width="446" height="160" rx="12" fill="#cbdde7" stroke="#6e899a"/>'+
+    '<rect x="12" y="'+(cy-half)+'" width="446" height="'+(2*half)+'" fill="#e9c879" stroke="#a77a24"/>'+
+    '<line x1="12" y1="'+cy+'" x2="458" y2="'+cy+'" stroke="#8a6d2f" stroke-dasharray="5 5" opacity=".45"/>'+
+    ray+
+    '<text class="s-sm" x="24" y="62">cladding · n₂ = '+n2.toFixed(3)+'</text>'+
+    '<text class="s-sm" x="24" y="'+(cy+half-8)+'" font-weight="700">core · n₁ = '+n1.toFixed(3)+'</text>'+
+    '<text class="s-sm" x="455" y="216" text-anchor="end">core radius a = '+a+' μm</text>';
+  const left=58, right=440, base=192, top=38, span=base-top;
+  const yOf=n=>base-(n-1.39)*span/0.13;
+  const pts=[];
+  for(let i=0;i<=160;i++){
+    const u=-1.25+2.5*i/160;
+    const nn=Math.abs(u)<=1?(graded?n2+(n1-n2)*(1-u*u):n1):n2;
+    pts.push([left+(u+1.25)/2.5*(right-left), yOf(nn)]);
   }
-  lastSingle=single;
-  $("sV").textContent=f(V,2);
-  $("sM").textContent=single?"1":grp(M);
-  $("sNA2").textContent=f(na,3);
-  var note;
-  if(single){
-    note="V = "+f(V,2)+" is below 2.405, so the second mode has nowhere to fit: one mode, one path, and nothing to arrive at a different time.";
-  }else if(V<3.2){
-    note="V = "+f(V,2)+" has just crossed 2.405. The second mode now exists, but the field still reaches well into the cladding. This is the edge of single mode, and it is why a real single-mode fiber is run at V near 2.1, not right at the limit.";
+  const path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const xA=left+(0.25/2.5)*(right-left), xB=left+(2.25/2.5)*(right-left);
+  const y1=yOf(n1), y2=yOf(n2);
+  $('profileSvg').innerHTML=
+    '<line x1="'+left+'" y1="'+base+'" x2="'+right+'" y2="'+base+'" stroke="#647b8b"/>'+
+    '<line x1="'+left+'" y1="'+top+'" x2="'+left+'" y2="'+base+'" stroke="#647b8b"/>'+
+    '<line x1="'+xA.toFixed(1)+'" y1="'+top+'" x2="'+xA.toFixed(1)+'" y2="'+base+'" stroke="#8ba0ad" stroke-dasharray="4 4"/>'+
+    '<line x1="'+xB.toFixed(1)+'" y1="'+top+'" x2="'+xB.toFixed(1)+'" y2="'+base+'" stroke="#8ba0ad" stroke-dasharray="4 4"/>'+
+    '<path d="'+path+'" fill="none" stroke="#087f8c" stroke-width="3.5" stroke-linejoin="round"/>'+
+    '<text class="s-sm" x="'+(left+8)+'" y="'+(y1-10).toFixed(1)+'">n₁ = '+n1.toFixed(3)+'</text>'+
+    '<text class="s-sm" x="'+(left+8)+'" y="'+(y2+20).toFixed(1)+'">n₂ = '+n2.toFixed(3)+'</text>'+
+    '<text class="s-sm" x="'+xA.toFixed(1)+'" y="214" text-anchor="middle">−a</text>'+
+    '<text class="s-sm" x="'+((left+right)/2).toFixed(1)+'" y="214" text-anchor="middle">0</text>'+
+    '<text class="s-sm" x="'+xB.toFixed(1)+'" y="214" text-anchor="middle">+a</text>'+
+    '<text class="s-sm" x="'+right+'" y="214" text-anchor="end">r</text>'+
+    '<text class="s-sm" x="'+(left+2)+'" y="26">n(r)</text>';
+  $('rayCaption').textContent=graded
+    ? 'The ray curves continuously: the index falls smoothly from the axis, so the direction changes all the way across the core.'
+    : 'The ray is a zig-zag of straight segments: the index is uniform inside the core and changes abruptly at r = a.';
+  $('profileExplanation').innerHTML=graded
+    ? '<b>What to notice:</b> the index is highest on the axis and falls smoothly to n₂ at r = ±a, so the ray bends gradually instead of reflecting at the boundary.'
+    : '<b>What to notice:</b> the index is constant across the core for |r| ≤ a and then drops abruptly to n₂ outside it, so the ray changes direction only at the boundary.';
+}
+function resetProfileLab(){
+  $('profile').value='step'; $('radius').value=25; $('coreIndex').value=1.48; $('cladIndex').value=1.46;
+  profile();
+}
+['profile','radius','coreIndex','cladIndex'].forEach(id=>{$(''+id).oninput=profile;});
+
+/* ---------- Stage 5: propagation modes ---------- */
+function modes(){
+  const a=+$('mr').value, l=+$('wl').value, na=+$('mna').value;
+  const V=2*Math.PI*a*na/l, ac=2.405*l/(2*Math.PI*na), sm=V<2.405;
+  $('mrV').textContent=a.toFixed(1)+' μm';
+  $('wlV').textContent=l.toFixed(2)+' μm';
+  $('mnaV').textContent=na.toFixed(2);
+  $('vnum').textContent=F(V);
+  $('regime').textContent=sm?'Single-mode':'Multimode';
+  $('acritical').textContent=ac.toFixed(2)+' μm';
+  const c1=130, c2=330, cy=112, r=52;
+  let s='<rect x="12" y="26" width="446" height="150" rx="10" fill="#f7fbfd" stroke="#c7d6df"/>';
+  s+='<circle cx="'+c1+'" cy="'+cy+'" r="'+r+'" fill="#e8c879" stroke="#607d8b" stroke-width="2"/>';
+  s+='<ellipse cx="'+c1+'" cy="'+cy+'" rx="'+(r*0.55).toFixed(1)+'" ry="'+(r*0.55).toFixed(1)+'" fill="#1685a0" opacity=".7"/>';
+  s+='<ellipse cx="'+c1+'" cy="'+cy+'" rx="'+(r*0.27).toFixed(1)+'" ry="'+(r*0.27).toFixed(1)+'" fill="#0b526b" opacity=".9"/>';
+  s+='<text class="s-sm" x="'+c1+'" y="202" text-anchor="middle">LP₀₁ · guided</text>';
+  if(sm){
+    s+='<circle cx="'+c2+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="#b9c8d2" stroke-width="2" stroke-dasharray="7 6"/>';
+    s+='<text class="s-sm" x="'+c2+'" y="'+(cy-4)+'" text-anchor="middle">LP₁₁ cut off</text>';
+    s+='<text class="s-sm" x="'+c2+'" y="'+(cy+18)+'" text-anchor="middle">V &lt; 2.405</text>';
+    s+='<text class="s-sm" x="'+c2+'" y="202" text-anchor="middle">not guided</text>';
   }else{
-    note="V = "+f(V,2)+": roughly V\u00b2/2 = "+grp(M)+" modes, each with its own path length. That is why the drawing turns into a thicket of rays. The ray angles are exaggerated so a few bounces fit on screen.";
+    s+='<circle cx="'+c2+'" cy="'+cy+'" r="'+r+'" fill="#e8c879" stroke="#607d8b" stroke-width="2"/>';
+    s+='<ellipse cx="'+(c2-17)+'" cy="'+cy+'" rx="'+(r*0.27).toFixed(1)+'" ry="'+(r*0.62).toFixed(1)+'" fill="#087f8c" opacity=".85"/>';
+    s+='<ellipse cx="'+(c2+17)+'" cy="'+cy+'" rx="'+(r*0.27).toFixed(1)+'" ry="'+(r*0.62).toFixed(1)+'" fill="#087f8c" opacity=".85"/>';
+    s+='<text class="s-sm" x="'+c2+'" y="202" text-anchor="middle">LP₁₁ · guided</text>';
   }
-  if(!single&&S.dia<12){
-    var dcut=2.405*(S.lam/1000)/(Math.PI*na);
-    note+=" Single mode needs V under 2.405, which at these indices means a core under about "+f(dcut,1)+" \u00b5m at "+S.lam+" nm.";
-  }
-  $("modeNote").textContent=note;
+  $('modeSvg').innerHTML=s;
+  $('modeText').innerHTML=sm
+    ? '<b>Single-mode.</b> V = '+V.toFixed(3)+' is below 2.405 at λ = '+l.toFixed(2)+' μm and NA = '+na.toFixed(2)+'. The cutoff radius is a<sub>c</sub> = '+ac.toFixed(2)+' μm, and the core radius a = '+a.toFixed(2)+' μm is below it, so LP₁₁ is cut off and only LP₀₁ propagates.'
+    : '<b>Multimode.</b> V = '+V.toFixed(3)+' is above 2.405. The core radius a = '+a.toFixed(2)+' μm is larger than the cutoff radius a<sub>c</sub> = '+ac.toFixed(2)+' μm, so LP₁₁ and higher-order modes propagate along with LP₀₁. Reduce a below '+ac.toFixed(2)+' μm to reach single-mode operation.';
 }
-
-/* ---------- 4. step against graded ---------- */
-function pathLenPx(pts){var s=0,i;for(i=1;i<pts.length;i++){var dx=pts[i][0]-pts[i-1][0],dy=pts[i][1]-pts[i-1][1];s+=Math.sqrt(dx*dx+dy*dy);}return s;}
-function drawProfile(){
-  var n1=S.n1,n2=S.n2,d=(n1-n2)/n1,thc=thcOf(n1,n2),Lm=S.L*1000;
-  var pang=Math.min(S.pang*D2R,(Math.PI/2-thc)*0.95);
-  var cy=120,half=22,X0=40,X1=390,K=3.2,thd=pang*K;
-  var fracs=[0.4,0.7,1.0],i;
-  /* step index: straight segments, drawn at an exaggerated angle */
-  var gs=$("stepRays");clear(gs);
-  for(i=0;i<fracs.length;i++){
-    var tc=thd*fracs[i],pts=[[X0,cy]],x,y,dd=-1,guard=0;
-    var step=2*half/Math.tan(tc),firstX=X0+half/Math.tan(tc);
-    if(firstX>X1){pts.push([X1,cy+(X1-X0)*Math.tan(tc)]);}
-    else{
-      pts.push([firstX,cy+half]);x=firstX;y=cy+half;
-      while(x<X1&&guard++<60){
-        var nx=x+step,ny=(dd>0)?cy+half:cy-half;
-        if(nx>X1){var fr=(X1-x)/step;pts.push([X1,y+fr*(ny-y)]);break;}
-        pts.push([nx,ny]);x=nx;y=ny;dd=-dd;
-      }
-    }
-    var s="",k;
-    for(k=0;k<pts.length;k++)s+=(k?" ":"")+f(pts[k][0],1)+","+f(pts[k][1],1);
-    el("polyline",{points:s,fill:"none",stroke:"#0e9aa7","stroke-width":2,opacity:f(0.45+0.55*fracs[i],2)},gs);
-  }
-  var stepPath=Lm/Math.cos(pang),stepSpread=n1*Lm/C*(1/Math.cos(pang)-1)*1e9;
-  /* graded index: same launch family, same period, curved paths */
-  var gg=$("gradRays");clear(gg);
-  var A0=half-3,P=2*Math.PI*A0/Math.tan(thd),gradPath=Lm*(1+Math.tan(pang)*Math.tan(pang)/4);
-  for(i=0;i<fracs.length;i++){
-    var amp=A0*fracs[i],pts2=[],j;
-    for(j=0;j<=80;j++){
-      var xx=X0+(X1-X0)*j/80;
-      pts2.push([xx,cy+amp*Math.sin(2*Math.PI*(xx-X0)/P)]);
-    }
-    var s2="",k2;
-    for(k2=0;k2<pts2.length;k2++)s2+=(k2?" ":"")+f(pts2[k2][0],1)+","+f(pts2[k2][1],1);
-    el("polyline",{points:s2,fill:"none",stroke:"#0e9aa7","stroke-width":2,opacity:f(0.45+0.55*fracs[i],2)},gg);
-  }
-  var gradSpread=(n1*Lm*d*d/(8*C))*1e9+0.8*S.L;
-  $("sStepPath").textContent=grp(stepPath)+" m";
-  $("sStepSpread").textContent=f(stepSpread,1)+" ns";
-  $("sGradPath").textContent=grp(gradPath)+" m";
-  $("sGradSpread").textContent=f(gradSpread,1)+" ns";
-  /* output pulses at the far end */
-  var gp=$("stepPulse");clear(gp);
-  var gw=clamp(stepSpread*0.7,2,44);
-  el("rect",{x:f(412-gw/2,1),y:98,width:f(gw,1),height:44,rx:2,fill:"#bd3d48",opacity:".78"},gp);
-  el("text",{x:412,y:92,"text-anchor":"middle","font-size":"10","font-weight":"700",fill:"#95282f"},gp).textContent=f(stepSpread,1)+" ns";
-  el("text",{x:412,y:158,"text-anchor":"middle","font-size":"10",fill:"#6b8598"},gp).textContent="output";
-  var ggp=$("gradPulse");clear(ggp);
-  var gwp=clamp(gradSpread*0.7,2,44);
-  el("rect",{x:f(412-gwp/2,1),y:98,width:f(gwp,1),height:44,rx:2,fill:"#16845b",opacity:".8"},ggp);
-  el("text",{x:412,y:92,"text-anchor":"middle","font-size":"10","font-weight":"700",fill:"#116b48"},ggp).textContent=f(gradSpread,1)+" ns";
-  el("text",{x:412,y:158,"text-anchor":"middle","font-size":"10",fill:"#6b8598"},ggp).textContent="output";
-  $("profileNote").textContent="The steepest ray is "+f(stepPath-Lm,1)+" m longer in the step-index core, and that extra distance at c/n\u2081 is a "+f(stepSpread,1)+" ns spread. In the graded core the path comes out about the same, "+f(gradPath-Lm,1)+" m longer, yet the ray arrives within "+f(gradSpread,1)+" ns of the axial one: it did the distance in lower-index glass. Both numbers are for the "+f(S.L,2)+" km you have set. The panels stretch the core height and the ray angle, so that a few bounces fit on screen; the numbers use the true angle.";
+function resetModesLab(){
+  $('mr').value=4; $('wl').value=1.30; $('mna').value=.12; modes();
 }
+['mr','wl','mna'].forEach(id=>{$(''+id).oninput=modes;});
 
-/* ---------- 5. the race ---------- */
+/* ---------- Stage 6: pulse dispersion across the three designs ---------- */
 function niceMax(v){
-  var p=Math.pow(10,Math.floor(Math.log(v)/Math.LN10)),n=v/p,m;
-  m=n<=1?1:(n<=2?2:(n<=2.5?2.5:(n<=5?5:10)));
+  const p=Math.pow(10,Math.floor(Math.log(v)/Math.LN10)), n=v/p;
+  const m=n<=1?1:(n<=2?2:(n<=2.5?2.5:(n<=5?5:10)));
   return m*p;
 }
-function drawRace(){
-  var n1=S.n1,n2=S.n2,d=(n1-n2)/n1,Lm=S.L*1000;
-  var tSI=n1*Lm*d/C*1e9;
-  var tGI=(n1*Lm*d*d/(8*C))*1e9+0.8*S.L;
-  var outSI=S.tau+tSI,outGI=S.tau+tGI,outSM=S.tau;
-  var Tmax=niceMax(outSI*1.12);
-  var X0=62,X1=428,amp=28;
-  var sc=(X1-X0)/Tmax;
-  var g=$("raceGrid");clear(g);
-  var i;
-  for(i=0;i<=5;i++){
-    var tx=X0+(X1-X0)*i/5,lab=Tmax*i/5;
-    el("line",{x1:f(tx,1),y1:32,x2:f(tx,1),y2:262,stroke:"#dbe6ec","stroke-width":1},g);
-    el("text",{x:f(tx,1),y:276,"text-anchor":"middle","font-size":"10",fill:"#6b8598"},g).textContent=(Tmax<10?f(lab,2):f(lab,0));
-  }
-  var lanes=[
-    {y:66,name:"step-index multimode",w:outSI,col:"#bd3d48",lab:"#95282f"},
-    {y:146,name:"graded-index multimode",w:outGI,col:"#c58b00",lab:"#8a5c0d"},
-    {y:226,name:"single mode",w:outSM,col:"#16845b",lab:"#116b48"}
+function race(){
+  const L=+$('linkLen').value, tau=+$('pulseW').value;
+  const n1=1.48, n2=1.46, c=2.998e8, d=(n1-n2)/n1;
+  const tSI=n1*L*1000*d/c*1e9;
+  const tGI=n1*L*1000*d*d/(8*c)*1e9+0.8*L;
+  const outSI=tau+tSI, outGI=tau+tGI, outSM=tau;
+  $('linkLenV').textContent=L.toFixed(1)+' km';
+  $('pulseWV').textContent=tau.toFixed(2)+' ns';
+  $('outSI').textContent=(outSI<10?outSI.toFixed(2):outSI.toFixed(1))+' ns';
+  $('outGI').textContent=outGI.toFixed(2)+' ns';
+  $('outSM').textContent=outSM.toFixed(2)+' ns';
+  const Tmax=niceMax(outSI*1.15), X0=118, X1=444, amp=24;
+  const sc=(X1-X0)/Tmax;
+  const lanes=[
+    {y:66,name:'step-index MM',w:outSI,col:'#b8453f',lab:'#8f2f2a'},
+    {y:152,name:'graded-index MM',w:outGI,col:'#c98a12',lab:'#8a5c0d'},
+    {y:238,name:'single mode',w:outSM,col:'#0f7a6c',lab:'#0b5c52'}
   ];
-  var t=$("raceTraces"),lb=$("raceLabels");clear(t);clear(lb);
-  for(i=0;i<lanes.length;i++){
-    var ln=lanes[i],sig=ln.w/2.355,wpx=ln.w*sc,j,pts=[];
-    var xLead=X0+8,xc=xLead+wpx/2;
-    el("line",{x1:X0,y1:ln.y,x2:X1,y2:ln.y,stroke:"#c3d4de","stroke-width":1},t);
-    if(wpx<2.5){
-      el("line",{x1:f(xc,1),y1:ln.y-amp,x2:f(xc,1),y2:ln.y,stroke:ln.col,"stroke-width":2.5},t);
-      el("circle",{cx:f(xc,1),cy:ln.y-amp,r:2,fill:ln.col},t);
+  let g='<rect x="10" y="18" width="450" height="278" rx="10" fill="#f7fbfd" stroke="#c7d6df"/>';
+  for(let i=0;i<=5;i++){
+    const tx=X0+(X1-X0)*i/5, lab=Tmax*i/5;
+    g+='<line x1="'+tx.toFixed(1)+'" y1="34" x2="'+tx.toFixed(1)+'" y2="262" stroke="#dbe6ec"/>';
+    g+='<text class="s-sm" x="'+tx.toFixed(1)+'" y="282" text-anchor="middle">'+(Tmax<10?lab.toFixed(2):lab.toFixed(0))+'</text>';
+  }
+  g+='<line x1="'+X0+'" y1="34" x2="'+X0+'" y2="262" stroke="#7b93a3" stroke-width="2" stroke-dasharray="5 4"/>';
+  lanes.forEach(function(ln){
+    const wpx=ln.w*sc, xc=X0+6+wpx/2;
+    g+='<line x1="'+X0+'" y1="'+ln.y+'" x2="'+X1+'" y2="'+ln.y+'" stroke="#c3d4de"/>';
+    if(wpx<3){
+      g+='<line x1="'+xc.toFixed(1)+'" y1="'+(ln.y-amp)+'" x2="'+xc.toFixed(1)+'" y2="'+ln.y+'" stroke="'+ln.col+'" stroke-width="3"/>';
     }else{
-      for(j=0;j<=80;j++){
-        var tt=xc-wpx*0.7+wpx*1.4*j/80;
-        var val=Math.exp(-2.7726*Math.pow((tt-xc)/(wpx/2),2));
-        pts.push([tt,ln.y-amp*val]);
+      let pts='';
+      for(let j=0;j<=90;j++){
+        const tt=xc-wpx*0.75+wpx*1.5*j/90;
+        const val=Math.exp(-2.7726*Math.pow((tt-xc)/(wpx/2),2));
+        pts+=(j?' ':'')+tt.toFixed(1)+','+(ln.y-amp*val).toFixed(1);
       }
-      var s="",k;
-      for(k=0;k<pts.length;k++)s+=(k?" ":"")+f(pts[k][0],1)+","+f(pts[k][1],1);
-      el("polyline",{points:s,fill:"none",stroke:ln.col,"stroke-width":2.4},t);
+      g+='<polyline points="'+pts+'" fill="none" stroke="'+ln.col+'" stroke-width="2.6"/>';
     }
-    el("text",{x:X0+2,y:ln.y-amp-8,"font-size":"11","font-weight":"700",fill:ln.lab},lb).textContent=ln.name;
-    el("text",{x:X1-10,y:ln.y-amp-8,"text-anchor":"end","font-size":"11","font-weight":"700",fill:ln.lab},lb).textContent=(ln.w<1?f(ln.w,2):f(ln.w,1))+" ns";
-  }
-  $("raceAxisLab").textContent="time from launch, ns \u00b7 pulse width measured at half maximum";
-  $("raceAxisLab").textContent="time from launch, ns";
-  $("sOutSI").textContent=outSI<1?f(outSI,2)+" ns":f(outSI,1)+" ns";
-  $("sOutGI").textContent=f(outGI,2)+" ns";
-  $("sOutSM").textContent=f(outSM,2)+" ns";
-  $("sRatio").textContent=f(outSI/outGI,0)+"\u00d7";
-  var brSI=1/(2*outSI*1e-9)/1e6,brGI=1/(2*outGI*1e-9)/1e6,brSM=1/(2*outSM*1e-9)/1e6;
-  $("raceNote").textContent="Over "+f(S.L,2)+" km the step-index pulse leaves "+f(outSI,1)+" ns wide, so bits closer together than that blur into each other: about "+f(brSI,0)+" Mbit/s. The graded fiber reaches "+f(brGI,0)+" Mbit/s and the single-mode one "+f(brSM/1000,1)+" Gbit/s, limited here only by the pulse you launched.";
+    g+='<text class="s-sm" x="'+(X0+2)+'" y="'+(ln.y-amp-9)+'" fill="'+ln.lab+'" font-weight="700">'+ln.name+'</text>';
+    g+='<text class="s-sm" x="'+(X1-4)+'" y="'+(ln.y-amp-9)+'" text-anchor="end" fill="'+ln.lab+'" font-weight="700">'+(ln.w<10?ln.w.toFixed(2):ln.w.toFixed(1))+' ns</text>';
+  });
+  g+='<text class="s-sm" x="'+X1+'" y="302" text-anchor="end">time from launch, ns</text>';
+  $('raceSvg').innerHTML=g;
+  const brSI=1/(2*outSI*1e-9)/1e6, brGI=1/(2*outGI*1e-9)/1e6, brSM=1/(2*outSM*1e-9)/1e6;
+  $('raceText').textContent='Over '+L.toFixed(1)+' km the step-index pulse leaves '+outSI.toFixed(1)+' ns wide, so bits closer together than that blur into each other: about '+Math.round(brSI)+' Mbit/s. Graded index reaches about '+Math.round(brGI)+' Mbit/s, and single mode is limited only by the pulse you launched, about '+(brSM/1000).toFixed(1)+' Gbit/s. The spread ratio from step index to graded index is '+(outSI/outGI).toFixed(0)+' times.';
 }
+function resetRace(){ $('linkLen').value=1; $('pulseW').value=0.1; race(); }
+['linkLen','pulseW'].forEach(id=>{$(''+id).oninput=race;});
 
-/* ---------- quiz ---------- */
-var QS=[
- {q:"A ray meets the core-cladding boundary at 85\u00b0, and the critical angle is 80.6\u00b0. What happens to it?",
-  o:["Most of it refracts out, a little reflects","All of it reflects back into the core","It splits equally between the two","It is absorbed at the boundary"],a:1,
-  r:"Past the critical angle there is no real refracted direction: sin \u03b8\u2082 would have to exceed 1. The boundary returns the whole ray, which is total internal reflection."},
- {q:"You halve the core diameter and keep both indices. What happens to the numerical aperture and to the acceptance angle?",
-  o:["Both halve","NA stays the same, so the acceptance angle stays the same","NA halves, so the cone narrows","NA doubles, so the cone widens"],a:1,
-  r:"NA = \u221a(n\u2081\u00b2 \u2212 n\u2082\u00b2) depends only on the two indices. The core size changes how many modes fit (the V number), not how wide a cone the face accepts."},
- {q:"A fiber runs at V = 2.0. You keep the core and halve the wavelength. What happens?",
-  o:["V halves and it stays single mode","V doubles to 4.0, so it becomes multimode with about 8 modes","V doubles but it stays single mode","Nothing, V does not depend on wavelength"],a:1,
-  r:"V = 2\u03c0a\u00b7NA/\u03bb. Halve \u03bb and V doubles to 4.0, past the 2.405 cutoff, and the mode count goes as V\u00b2/2: about 8 modes."},
- {q:"A 10 km link must carry 1 Gbit/s. Which fiber, and why?",
-  o:["Step-index multimode, it is cheaper","Graded-index multimode, its pulse spread is small enough","Single mode, because modal dispersion would smear a 1 ns bit across many bit periods","Any of them, the bit rate does not depend on the fiber"],a:2,
-  r:"One bit at 1 Gbit/s lasts 1 ns. Step-index multimode spreads a pulse by tens of ns per km, and graded index still by around 1 ns per km, so over 10 km both smear bits into each other. Single mode has one path, so no modal dispersion at all."},
- {q:"Two fibers have the same core size and the same NA. One is graded index. Why is its output pulse narrower?",
-  o:["Its rays travel shorter paths","The rays that take longer paths travel through lower-index glass, so they arrive at nearly the same time","It guides fewer modes because its NA is smaller","Its core absorbs the steep rays"],a:1,
-  r:"A graded core is denser on the axis and lighter near the edge. A ray that swings wide covers more distance but spends it in faster (lower-index) glass, so the extra distance is cancelled. That is why the ideal parabolic profile cuts the spread by roughly \u0394/8."},
- {q:"A fiber has NA = 0.30. What is its maximum launch angle in air?",
-  o:["About 17\u00b0","About 30\u00b0","About 35\u00b0","About 0.3\u00b0"],a:0,
-  r:"sin \u03b8a = NA = 0.30, so \u03b8a = arcsin(0.30) = 17.5\u00b0. The angle is not NA itself: NA is its sine, which is why a large NA still gives a cone of only tens of degrees."}
+/* ---------- Stage 6: quiz bank (correct answer verified independently) ---------- */
+const RAW=[
+{q:"What is the main role of the cladding?",o:["Generate light","Provide a lower-index surrounding layer for confinement","Amplify the signal","Detect optical power"],c:1,w:"The cladding has a lower refractive index than the core and creates the boundary that confines the light.",l:"Remember",t:"Fiber structure and classification"},
+{q:"Total internal reflection happens when light travels:",o:["From low to high index","From high to low index, with the incidence angle above the critical angle","At exactly normal incidence","Only through air"],c:1,w:"Both conditions are needed: n₁ > n₂ and θᵢ > θc.",l:"Understand",t:"TIR and critical angle"},
+{q:"At the critical angle, the refracted angle is:",o:["0°","45°","90°","180°"],c:2,w:"At θc the refracted ray runs along the boundary, which is 90° from the normal.",l:"Remember",t:"TIR and critical angle"},
+{q:"Which condition is necessary for total internal reflection at the core boundary?",o:["n₁ < n₂","n₁ = n₂","n₁ > n₂","n₂ = 0"],c:2,w:"The core must have the higher refractive index.",l:"Understand",t:"TIR and critical angle"},
+{q:"For n₁ = 1.50 and n₂ = 1.40, the critical angle is closest to:",o:["43.2°","60.0°","69.0°","80.0°"],c:2,w:"θc = sin⁻¹(1.40/1.50) = 69.0°.",l:"Apply",t:"TIR and critical angle"},
+{q:"If θᵢ = 75° and θc = 70°, the ray:",o:["Refracts into the cladding","Undergoes total internal reflection","Is absorbed at the boundary","Passes straight through"],c:1,w:"75° is above the critical angle, so the ray is totally internally reflected.",l:"Apply",t:"TIR and critical angle"},
+{q:"At exactly θc:",o:["The ray is fully reflected","The refracted ray is at 90° to the normal","The two indices become equal","The ray is absorbed"],c:1,w:"At the critical angle the refracted ray grazes the boundary; reflection becomes total only above it.",l:"Analyze",t:"TIR and critical angle"},
+{q:"The acceptance angle is measured:",o:["Inside the cladding, from the boundary","Outside the fiber, from its axis","At the detector surface","From the boundary normal outside the fiber"],c:1,w:"The acceptance half-angle is an external angle, measured at the input face from the fiber axis.",l:"Remember",t:"Acceptance angle and NA"},
+{q:"For a step-index fiber in air, NA equals:",o:["n₁ + n₂","√(n₁² − n₂²)","n₂/n₁","n₁n₂"],c:1,w:"In air NA = sin θa = √(n₁² − n₂²).",l:"Remember",t:"Acceptance angle and NA"},
+{q:"If NA = 0.25 in air, the acceptance half-angle is about:",o:["7.2°","14.5°","25.0°","75.5°"],c:1,w:"θa = sin⁻¹(0.25) = 14.5°.",l:"Apply",t:"Acceptance angle and NA"},
+{q:"With n₁ fixed, reducing n₂ generally makes NA:",o:["Smaller","Larger","Zero","Unchanged"],c:1,w:"A larger index difference increases √(n₁² − n₂²).",l:"Understand",t:"Acceptance angle and NA"},
+{q:"A ray that arrives outside the acceptance cone:",o:["Is always guided","Does not satisfy the guidance condition","Automatically reaches the critical angle","Increases n₁"],c:1,w:"Outside the cone the ray enters the core below the critical angle and leaves through the cladding.",l:"Apply",t:"Acceptance angle and NA"},
+{q:"A step-index profile has:",o:["A uniform core index with an abrupt change at the boundary","A parabolic core index","The lowest index on the axis","A random index distribution"],c:0,w:"The core index is nearly constant and drops abruptly to the cladding value.",l:"Remember",t:"Profiles and dispersion"},
+{q:"In a graded-index fiber, the core index:",o:["Rises toward the edge","Decreases gradually from the axis","Is zero on the axis","Changes only at the boundary"],c:1,w:"The index is highest on the axis and decreases smoothly toward the cladding.",l:"Understand",t:"Profiles and dispersion"},
+{q:"Graded-index multimode fiber reduces modal dispersion because:",o:["All ray paths are equal","The index variation compensates path-length differences with speed differences","The cladding is removed","Only one wavelength is used"],c:1,w:"Longer off-axis paths run in a lower index and therefore faster, so transit times come closer together.",l:"Analyze",t:"Profiles and dispersion"},
+{q:"Step-index versus graded-index, and single-mode versus multimode, are:",o:["The same classification","Two different classifications: index profile and number of guided modes","Both wavelength classifications","Both plastic-fiber types"],c:1,w:"The first pair describes the index profile; the second describes how many modes are guided.",l:"Understand",t:"Fiber structure and classification"},
+{q:"The V-number is proportional to:",o:["λ/(a·NA)","a·NA/λ","λ·a/NA","1/(a·λ·NA)"],c:1,w:"V = 2πa·NA/λ.",l:"Understand",t:"Modes and V-number"},
+{q:"The usual single-mode condition for a step-index fiber is:",o:["V < 2.405","V > 10","V = 100","V > 2.405"],c:0,w:"LP₁₁ reaches cutoff at V = 2.405, so single-mode needs V below it.",l:"Remember",t:"Modes and V-number"},
+{q:"For a = 4 μm, NA = 0.12 and λ = 1.3 μm, V is closest to:",o:["0.23","1.16","2.32","4.64"],c:2,w:"V = 2π(4)(0.12)/1.3 = 2.32.",l:"Apply",t:"Modes and V-number"},
+{q:"If the wavelength increases while a and NA stay fixed, V:",o:["Increases","Decreases","Is unchanged","Becomes negative"],c:1,w:"V is inversely proportional to wavelength.",l:"Analyze",t:"Modes and V-number"},
+{q:"A multimode fiber supports:",o:["Only the fundamental mode","Several guided spatial modes","No guided modes","Radiated waves only"],c:1,w:"Several modes propagate, each with its own field pattern and group velocity.",l:"Remember",t:"Modes and V-number"},
+{q:"Which fiber is generally preferred for long-haul, high-capacity links?",o:["Large-core step-index multimode","Single-mode fiber","Unclad fiber","Multimode fiber with a large NA"],c:1,w:"Single-mode fiber avoids intermodal dispersion and has the lowest loss at 1550 nm.",l:"Evaluate",t:"Applications"},
+{q:"To reduce modal dispersion in a multimode link, choose:",o:["Step-index multimode","Graded-index multimode","A fiber with no cladding","A fiber with an unlimited acceptance angle"],c:1,w:"The graded profile equalizes modal transit times.",l:"Evaluate",t:"Profiles and dispersion"},
+{q:"For n₁ = 1.48 and n₂ = 1.46, NA in air is about:",o:["0.024","0.243","0.480","1.460"],c:1,w:"√(1.48² − 1.46²) = 0.243.",l:"Apply",t:"Acceptance angle and NA"},
+{q:"A conventional step-index fiber has V = 3.0. It:",o:["Must be single-mode","Can support higher-order modes","Cannot guide light","Has a critical angle of 3°"],c:1,w:"V is above 2.405, so LP₁₁ and higher-order modes can propagate.",l:"Analyze",t:"Modes and V-number"},
+{q:"Two multimode fibers have the same n₁ and n₂; one is step index, one is graded index. Which spreads a pulse less?",o:["The step-index fiber","The graded-index fiber","Both the same","Neither guides a pulse"],c:1,w:"In a graded core the off-axis ray runs in lower-index glass, so its longer path is nearly cancelled by its higher speed.",l:"Understand",t:"Profiles and dispersion"},
+{q:"Why does a single-mode fiber show almost no modal dispersion?",o:["Its core is larger","Only one mode propagates, so there is one path length","Its cladding index is higher","It carries no light"],c:1,w:"One guided mode means one group delay, so the pulse is not widened by different path lengths.",l:"Remember",t:"Profiles and dispersion"},
+{q:"A step-index multimode fiber spreads a pulse to about 60 ns over 1 km. Roughly what bit rate can it carry?",o:["About 8 Mbit/s","About 800 Mbit/s","About 8 Gbit/s","There is no limit"],c:0,w:"Bits must be spaced wider than the spread: 1/(2 × 60 ns) is about 8 Mbit/s.",l:"Apply",t:"Profiles and dispersion"}
 ];
-function buildQuiz(){
-  var box=$("quiz"),i;
-  for(i=0;i<QS.length;i++){
-    (function(item,qi){
-      var wrap=document.createElement("div");wrap.className="q";
-      var p=document.createElement("p");p.className="qt";p.textContent=(qi+1)+". "+item.q;wrap.appendChild(p);
-      var fb=document.createElement("p");fb.className="fb";
-      var j;
-      for(j=0;j<item.o.length;j++){
-        (function(txt,oi){
-          var b=document.createElement("button");b.className="opt";b.type="button";b.textContent=txt;
-          b.onclick=function(){
-            if(wrap.getAttribute("data-done"))return;
-            wrap.setAttribute("data-done","1");
-            var opts=wrap.querySelectorAll(".opt"),x;
-            for(x=0;x<opts.length;x++){if(x===item.a)opts[x].classList.add("right");}
-            if(oi!==item.a)b.classList.add("wrong");
-            fb.innerHTML="<b>"+(oi===item.a?"Correct.":"Not quite.")+"</b> "+item.r;
-            fb.classList.add("show");
-          };
-          wrap.appendChild(b);
-        })(item.o[j],j);
-      }
-      wrap.appendChild(fb);box.appendChild(wrap);
-    })(QS[i],i);
-  }
-}
 
-/* ---------- wiring ---------- */
-function drawAll(){drawTIR();drawFiber();drawNA();drawModes();drawProfile();drawRace();}
-function bindRange(id,key,dec,after){
-  var e=$(id);
-  e.addEventListener("input",function(){
-    S[key]=parseFloat(e.value);
-    $(id+"o").textContent=f(S[key],dec);
-    if(after)after();
-    drawAll();
+let Q=[], ans=[], qi=0, submitted=false;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function buildQuiz(shuffleQuestions){
+  let order=RAW.map((_,i)=>i);
+  if(shuffleQuestions){shuffle(order);}
+  Q=order.map(i=>{
+    const q=RAW[i];
+    const idx=q.o.map((_,j)=>j);
+    shuffle(idx);
+    return {q:q.q,o:idx.map(j=>q.o[j]),c:idx.indexOf(q.c),w:q.w,l:q.l,t:q.t};
   });
 }
-bindRange("th1","th1",1);
-bindRange("fangle","fangle",1);
-bindRange("launch","launch",1);
-bindRange("dia","dia",1);
-bindRange("lam","lam",0);
-bindRange("pang","pang",1);
-bindRange("len","L",2);
-bindRange("tau","tau",2);
-["n1","n1b"].forEach(function(id){$(id).addEventListener("input",function(){setIdx(id);});});
-["n2","n2b"].forEach(function(id){$(id).addEventListener("input",function(){setIdx(id);});});
-var kts=document.querySelectorAll("[data-kt]"),ki;
-for(ki=0;ki<kts.length;ki++){
-  kts[ki].addEventListener("click",function(){
-    var card=this.parentNode,open=card.getAttribute("data-open")==="1";
-    card.setAttribute("data-open",open?"0":"1");
-    this.querySelector(".ktmark").textContent=open?"Figure inside":"Close";
+function renderQ(){
+  const q=Q[qi];
+  $('qCount').textContent='Question '+(qi+1)+' of '+Q.length;
+  const n=ans.filter(x=>x!==null).length;
+  $('answered').textContent='Answered: '+n+' / '+Q.length;
+  $('qbar').style.width=(n/Q.length*100)+'%';
+  $('quiz').innerHTML='<div class="question"><small>'+q.l+' · '+q.t+'</small><h3>'+(qi+1)+'. '+q.q+'</h3>'+
+    q.o.map((o,j)=>'<label class="option"><input type="radio" name="choice" value="'+j+'"'+(ans[qi]===j?' checked':'')+(submitted?' disabled':'')+'> '+('ABCD'[j])+'. '+o+'</label>').join('')+
+    '</div>';
+  Array.from(document.querySelectorAll('input[name=choice]')).forEach(el=>{
+    el.onchange=()=>{ans[qi]=+el.value;renderQ();};
   });
+  $('prev').disabled=(qi===0);
+  $('next').disabled=(qi===Q.length-1);
+  $('submit').disabled=(n!==Q.length||submitted);
+  $('hint').textContent=submitted?'Submitted. Retake to try again.'
+    :(n===Q.length?'All questions answered. You can submit now.':'Answer '+(Q.length-n)+' more question(s) to submit.');
 }
-var links=[].slice.call(document.querySelectorAll("nav.jump a"));
-var secs=links.map(function(a){return document.querySelector(a.getAttribute("href"));});
-function navUpdate(){
-  var y=window.scrollY+140,idx=0,i;
-  for(i=0;i<secs.length;i++){if(secs[i]&&secs[i].offsetTop<=y)idx=i;}
-  for(i=0;i<links.length;i++)links[i].classList.toggle("on",i===idx);
+function moveQ(d){ qi=Math.max(0,Math.min(Q.length-1,qi+d)); renderQ(); }
+function submitQuiz(){
+  if(ans.some(x=>x===null)||submitted){return;}
+  submitted=true;
+  const score=ans.filter((a,i)=>a===Q[i].c).length, pct=score/Q.length*100;
+  const levels=['Remember','Understand','Apply','Analyze','Evaluate'];
+  const topics=Array.from(new Set(Q.map(q=>q.t)));
+  const row=(label,ids)=>ids.length?('<p><b>'+label+':</b> '+ids.filter(i=>ans[i]===Q[i].c).length+'/'+ids.length+'</p>'):'';
+  const breakdown=levels.map(l=>row(l,Q.map((q,i)=>q.l===l?i:-1).filter(i=>i>=0))).join('');
+  const tb=topics.map(t=>row(t,Q.map((q,i)=>q.t===t?i:-1).filter(i=>i>=0))).join('');
+  const band=pct>=90?'Excellent':pct>=75?'Very good':pct>=60?'Good':pct>=50?'Pass':'Needs further revision';
+  const review=Q.map((q,i)=>{
+    const right=(ans[i]===q.c);
+    return '<div class="question"><b>'+(i+1)+'. '+q.q+'</b>'+
+      '<p style="color:'+(right?'#1f7a4d':'#a8423a')+'">Your answer: '+('ABCD'[ans[i]])+'. '+q.o[ans[i]]+(right?' — correct':' — incorrect')+'</p>'+
+      (right?'':'<p><b>Correct:</b> '+('ABCD'[q.c])+'. '+q.o[q.c]+'</p>')+
+      '<p class="muted">'+q.w+'</p></div>';
+  }).join('');
+  $('results').classList.remove('hidden');
+  $('results').innerHTML='<div class="card"><div class="eyebrow">Final result</div><h2>'+score+'/'+Q.length+' · '+pct.toFixed(0)+'%</h2>'+
+    '<h3>'+band+'</h3><p>Correct: '+score+' · Incorrect: '+(Q.length-score)+'</p>'+
+    '<h3>By thinking level</h3>'+breakdown+'<h3>By topic</h3>'+tb+'<h3>Answer review</h3>'+review+
+    '<div class="actions"><button class="primary" onclick="retake()">Retake quiz</button><button class="secondary" onclick="show(0)">Review the stages</button></div></div>';
+  $('submit').classList.add('hidden');
+  renderQ();
+  done.add(6); upd();
+  $('results').scrollIntoView({behavior:'smooth'});
 }
-window.addEventListener("scroll",navUpdate,{passive:true});
-window.addEventListener("resize",navUpdate);
-buildQuiz();
-setIdx("n1");
-navUpdate();
-})();
+function retake(){
+  buildQuiz(true);
+  ans=new Array(Q.length).fill(null);
+  qi=0; submitted=false;
+  $('results').classList.add('hidden');
+  $('results').innerHTML='';
+  $('submit').classList.remove('hidden');
+  renderQ();
+  $('qCount').scrollIntoView({behavior:'smooth'});
+}
+tir(); accept(); profile(); modes(); race();
+buildQuiz(false);
+ans=new Array(Q.length).fill(null);
+renderQ(); upd();
 </script>
 </body>
 </html>
